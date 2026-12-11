@@ -1,15 +1,22 @@
 # Jade
 
-**Mission control for your coding agents.**
+[![Jade MCP server on Glama](https://glama.ai/mcp/servers/YashvanthSankar/jade-oss/badges/score.svg)](https://glama.ai/mcp/servers/YashvanthSankar/jade-oss)
 
-Jade gives Claude Code, Codex, Cursor and any other agent one queue across every repo, a project memory they read
-before they start, and clean handoffs between sessions and tools. You get one screen to see what every agent is doing,
-answer it, pause it, and undo anything it changed.
+**Tell your agents once.**
+
+Jade gives every Claude Code, Codex and Cursor session your team's rules (approved by a person), the plan, and where the
+last agent stopped, as a short brief at the start of the session. Change a rule once and every agent in every repo gets
+the new version. In our benchmark, when a repo's CLAUDE.md still had an old version of a rule, agents with Jade kept
+the current rule in 4 of 4 runs; without Jade, 0 of 4. An up-to-date CLAUDE.md alone worked as well as Jade
+([the write-up, including what didn't help](https://jade.yup.fyi/benchmark)).
+
+This repository is the Jade server, source-available under FSL-1.1-ALv2. Self-host it free, or use the hosted service.
 
 - Hosted: [jade.yup.fyi](https://jade.yup.fyi) (Free plan, no card)
 - Docs: [jade.yup.fyi/docs](https://jade.yup.fyi/docs)
 - CLI: [jadectl](https://github.com/YashvanthSankar/jadectl) (`npx jadectl connect`, MIT)
 - Claude Code plugin: [jade-plugin](https://github.com/YashvanthSankar/jade-plugin) (MIT)
+- MCP: `https://jade.yup.fyi/mcp` (listed on [Glama](https://glama.ai/mcp/servers/YashvanthSankar/jade-oss) and the [official MCP Registry](https://registry.modelcontextprotocol.io) as `io.github.YashvanthSankar/jade`)
 
 <p>
   <img src="apps/web/public/art/lease.png" alt="Claims with leases: one agent per task" width="49%">

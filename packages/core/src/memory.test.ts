@@ -74,7 +74,7 @@ describe("secretKind (the secret guard)", () => {
       ["ghp_abcdefghijklmnopqrstuvwxyz0123456789AB", "GitHub token"],
       ["github_pat_11ABCDEFG0123456789_abcdefghijklmnopqrstuvwxyzABCDEFGH", "GitHub token"],
       ["AKIAABCDEFGHIJKLMNOP", "AWS key"],
-      ["AIzaSyA-abcdefghijklmnopqrstuvwxyz01234", "Google API key"],
+      ["AIza" + "SyA-abcdefghijklmnopqrstuvwxyz01234", "Google API key"],
       ["xoxb-1234567890-abcdefghij", "Slack token"],
       ["" + ["sk", "live", "51Habcdefghijklmnop"].join("_") + "", "Stripe key"],
       ["whsec_abcdefghijklmnopqrstuv", "webhook secret"],

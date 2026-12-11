@@ -1,0 +1,18 @@
+# Build context for infra/*.Dockerfile is the repo root. Keep it small and free of secrets.
+**/node_modules
+**/.next
+**/.next-*
+**/dist
+**/*.tsbuildinfo
+**/.DS_Store
+.git
+.github
+.dev
+.superpowers
+.taste-skill
+.env*
+**/.env*
+test-results
+playwright-report
+docs
+infra/*.sh

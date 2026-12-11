@@ -1,0 +1,1 @@
+CREATE INDEX "activity_agent_idx" ON "activity" USING btree ("workspace_id","actor_id","id") WHERE "activity"."actor_type" = 'agent';

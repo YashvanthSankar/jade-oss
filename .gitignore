@@ -1,0 +1,14 @@
+node_modules/
+.env*
+!.env.example
+.next/
+dist/
+.DS_Store
+.superpowers/
+.taste-skill/
+.dev/
+.next-*/
+test-results/
+playwright-report/
+*.tsbuildinfo
+next-env.d.ts

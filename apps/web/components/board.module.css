@@ -1,0 +1,51 @@
+/* The Board, from the approved prototype. */
+.bar{display:flex;justify-content:flex-end;margin:16px 0 -12px}
+.toggle{display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 8px;border-radius:var(--radius-control);color:var(--muted);font-size:13px}
+.toggle:hover{background:var(--hover);color:var(--text)}
+.toggle[aria-pressed="true"]{color:var(--text)}
+.toggle .n{color:var(--faint)}
+
+.board{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--gap);margin-top:24px;align-items:start}
+.board.five{grid-template-columns:repeat(5,minmax(176px,1fr));overflow-x:auto;padding-bottom:8px}
+.col{background:var(--hover);border-radius:var(--radius-card);padding:8px;min-height:200px;transition:background .12s;min-width:0}
+.col.over{background:var(--select)}
+.colh{display:flex;align-items:center;gap:8px;padding:2px 4px 10px;font-weight:500;font-size:13px}
+.c{color:var(--faint);font-weight:400}
+.empty{border:1px dashed var(--control);border-radius:var(--radius-card);padding:10px 12px;color:var(--muted);font-size:13px}
+
+.card{background:var(--raised);border:1px solid var(--border);border-radius:var(--radius-card);padding:10px 12px;margin-bottom:8px;cursor:grab;transition:border-color .12s,transform var(--spring-press-dur) var(--spring-press);touch-action:manipulation;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.card:active:not(.dragging):not(.lifted){transform:scale(.98);transition-duration:.12s,.06s}
+.card:hover{border-color:var(--control)}
+.card:focus-visible{outline:2px solid var(--data);outline-offset:1px;border-radius:var(--radius-card)}
+.card.sel{border-color:var(--control-strong)}
+/* The placeholder dims as the card lifts; after the drop it is back at once (a fade would flash). */
+.card.dragging{opacity:.4;transition:border-color .12s,opacity .15s}
+.card.lifted{cursor:grabbing;border-color:var(--control)}
+.card.arrive{animation:arrive 1.4s ease-out,cardin var(--spring-ui-dur) var(--spring-ui),cardfade .12s ease-out}
+@keyframes arrive{from{background:var(--data-soft)}}
+@keyframes cardin{from{transform:translateY(-6px)}}
+@keyframes cardfade{from{opacity:.4}}
+
+/* Board drag (Ruling 39): the picked-up card lifts (a slight tilt and scale, a deeper shadow fading in),
+   and on drop it untilts and the shadow fades while it flies home (the overlay gets .settle). */
+.lift{position:relative;border-radius:var(--radius-card);transform:rotate(1.2deg) scale(1.03);transition:transform var(--spring-ui-dur) var(--spring-ui)}
+.lift::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;box-shadow:var(--float),0 26px 48px -18px rgba(0,0,0,.28);opacity:1;transition:opacity .2s ease-out}
+@starting-style{.lift{transform:none}.lift::after{opacity:0}}
+.lift > .card{margin-bottom:0}
+.settle .lift{transform:none}
+.settle .lift::after{opacity:0}
+@media (prefers-reduced-motion:reduce){.lift{transform:none}}
+.top{display:flex;align-items:center;gap:8px;color:var(--faint)}
+.pri{margin-left:auto;color:var(--ink2)}
+.t{white-space:normal;margin:6px 0 10px;line-height:19px;font-weight:500;overflow-wrap:anywhere}
+.bot{display:flex;align-items:center;gap:6px;min-width:0}
+.bot > span:first-child:not(:global(.av)){min-width:0;overflow:hidden;text-overflow:ellipsis}
+.due{margin-left:auto}
+.card.done .t{color:var(--faint);text-decoration:line-through;text-decoration-color:var(--control-strong);font-weight:400}
+.more{display:block;width:100%;height:30px;border-radius:var(--radius-control);color:var(--muted);font-size:12.5px}
+.more:hover{background:var(--select);color:var(--text)}
+
+@media (max-width:1000px){
+  .board,.board.five{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:260px;overflow-x:auto;padding-bottom:8px;overscroll-behavior-x:contain;scroll-snap-type:x proximity}
+  .col{scroll-snap-align:start}
+}

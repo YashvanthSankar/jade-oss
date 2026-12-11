@@ -1,0 +1,77 @@
+/* Sign-in, sign-up, first-run setup, onboarding and invites (Task 30; the redesign's system since Task 9): the app's
+   tokens (globals.css), one raised card with a hairline on the stone ground, the mark and wordmark, a Cal Sans title,
+   Geist for everything else. Fields and buttons are the app's: 40 px here, a jade focus ring, ink primary. Light only. */
+.ground{color-scheme:light;min-height:100vh;min-height:100dvh;background:var(--ground);color:var(--ink-1);font-size:14px;line-height:20px;font-variant-numeric:normal}
+:global(body):has(> .ground){background:#f4f2ee}
+.page{min-height:100vh;min-height:100dvh;display:flex;align-items:center;justify-content:center;padding:48px 16px}
+.card{width:100%;max-width:420px;padding:32px 36px 28px;border-radius:14px;background:var(--raised);box-shadow:0 0 0 1px var(--line),0 1px 2px rgb(22 19 15/.04),0 24px 48px -32px rgb(22 19 15/.16);animation:in var(--t-panel) var(--ease) both}
+@keyframes in{from{opacity:0;transform:translateY(4px)}}
+.mark{display:inline-flex;align-items:center;gap:8px;font-size:16px;font-weight:600;letter-spacing:-.02em;color:var(--ink-1);border-radius:var(--r-ctl)}
+.title{margin-top:28px;font:400 30px/1.1 var(--display);letter-spacing:-.008em;color:var(--ink-1);text-wrap:balance}
+.sub{margin-top:8px;font-size:14px;line-height:21px;color:var(--ink-2);text-wrap:pretty}
+.form{display:flex;flex-direction:column;gap:16px;margin-top:24px}
+.field{display:flex;flex-direction:column;gap:6px}
+.label{display:flex;align-items:baseline;gap:8px;font-size:13px;font-weight:500;color:var(--ink-1)}
+.label .opt{margin-left:auto;font-weight:450;font-size:12.5px;color:var(--ink-3)}
+.input{height:40px;padding:0 12px;border:0;outline:0;border-radius:8px;background:var(--raised);box-shadow:inset 0 0 0 1px var(--line);color:var(--ink-1);font-size:15px;transition:box-shadow var(--t-fast) var(--ease)}
+.input::placeholder{color:var(--ink-3)}
+.input:hover{box-shadow:inset 0 0 0 1px var(--control-strong)}
+.input:focus{box-shadow:inset 0 0 0 1px var(--jade),0 0 0 3px var(--jade-tint)}
+.input[aria-invalid="true"]{box-shadow:inset 0 0 0 1px var(--red),0 0 0 3px var(--red-tint)}
+.hint{font-size:12.5px;line-height:17px;color:var(--ink-3)}
+.fieldError{font-size:12.5px;line-height:17px;color:var(--red)}
+.error{display:flex;align-items:flex-start;gap:8px;padding:9px 12px;border-radius:8px;background:var(--red-tint);font-size:13.5px;line-height:19px;color:var(--red)}
+.error svg{margin-top:2px;flex:none}
+.error a{font-weight:500;text-decoration:underline;text-underline-offset:3px}
+.submit{height:40px;margin-top:4px;border-radius:8px;background:var(--ink-1);color:var(--on-ink);font-size:14px;font-weight:500;display:flex;align-items:center;justify-content:center;gap:8px;
+  transition:background-color var(--t-fast) var(--ease),transform var(--t-fast) var(--ease)}
+.submit:hover{background:color-mix(in oklab,var(--ink-1) 86%,var(--surface))}
+.submit:active:not(:disabled){transform:scale(.98);transition-duration:60ms}
+.submit:disabled{opacity:.4}
+.google{width:100%;height:40px;border:0;border-radius:8px;background:var(--raised);box-shadow:inset 0 0 0 1px var(--line);color:var(--ink-1);font-size:14px;font-weight:500;display:flex;align-items:center;justify-content:center;gap:10px;
+  transition:box-shadow var(--t-fast) var(--ease),background-color var(--t-fast) var(--ease)}
+.google:hover{box-shadow:inset 0 0 0 1px var(--control-strong);background:var(--surface)}
+.or{display:flex;align-items:center;gap:12px;margin:2px 0;font-size:12px;color:var(--ink-3)}
+.or::before,.or::after{content:"";flex:1;height:1px;background:var(--line-soft)}
+.code{display:flex;justify-content:space-between;gap:8px}
+.code input{width:100%;min-width:0;height:48px;border:0;outline:0;border-radius:8px;background:var(--raised);box-shadow:inset 0 0 0 1px var(--line);text-align:center;font:500 20px/1 var(--mono);color:var(--ink-1);caret-color:var(--jade);
+  transition:box-shadow var(--t-fast) var(--ease)}
+.code input:focus{box-shadow:inset 0 0 0 1px var(--jade),0 0 0 3px var(--jade-tint)}
+.code input[aria-invalid="true"]{box-shadow:inset 0 0 0 1px var(--red),0 0 0 3px var(--red-tint)}
+.code .gap{flex:0 0 4px}
+.sent{font-size:14px;line-height:21px;color:var(--ink-2)}
+.sent b{font-weight:500;color:var(--ink-1);word-break:break-all}
+.row{display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:13px;color:var(--ink-2)}
+.link{padding:0;background:none;color:var(--ink-1);font-size:13px;font-weight:500;text-decoration:underline;text-decoration-thickness:1px;text-decoration-color:var(--ink-4);text-underline-offset:3px;transition:text-decoration-color var(--t-fast) var(--ease)}
+.link:hover{text-decoration-color:currentColor}
+.link:disabled{color:var(--ink-3);text-decoration:none;cursor:default}
+.foot{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:24px;padding-top:16px;border-top:1px solid var(--line-soft);font-size:13px;color:var(--ink-2)}
+.note{padding:9px 12px;border-radius:8px;background:var(--surface);box-shadow:inset 0 0 0 1px var(--line-soft);font-size:13.5px;line-height:20px;color:var(--ink-2)}
+.note b{font-weight:500;color:var(--ink-1)}
+.fixed{height:40px;display:flex;align-items:center;padding:0 12px;border-radius:8px;background:var(--surface);box-shadow:inset 0 0 0 1px var(--line-soft);color:var(--ink-1);font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pair{display:grid;grid-template-columns:minmax(0,1fr) 104px;gap:10px}
+.input.mono{font-family:var(--mono);text-transform:uppercase;letter-spacing:.04em}
+.skip{height:40px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:500;color:var(--ink-2);transition:color var(--t-fast) var(--ease),background-color var(--t-fast) var(--ease)}
+.skip:hover{color:var(--ink-1);background:var(--hover)}
+.actions{display:flex;flex-direction:column;gap:8px;margin-top:4px}
+.secondary{width:100%;height:40px;border:0;border-radius:8px;background:var(--raised);box-shadow:inset 0 0 0 1px var(--line);color:var(--ink-1);font-size:14px;font-weight:500;display:flex;align-items:center;justify-content:center;
+  transition:box-shadow var(--t-fast) var(--ease)}
+.secondary:hover{box-shadow:inset 0 0 0 1px var(--control-strong)}
+@media (max-width:640px){
+  .page{align-items:flex-start;padding:16px 12px 32px}
+  .card{padding:24px 20px 22px}
+  .title{margin-top:24px;font-size:28px}
+  .input{font-size:16px}
+  .code{gap:6px}
+  .code input{height:44px;font-size:18px}
+}
+@media (prefers-reduced-motion:reduce){.card{animation:none}}
+/* Task 35: /connect (npx jadectl connect). */
+.userCode{margin-top:18px;font:600 28px/1 var(--mono);letter-spacing:.08em;text-align:center;padding:16px 0;border-radius:var(--radius-control);background:var(--hover);box-shadow:inset 0 0 0 1px var(--line)}
+.choice{display:flex;align-items:center;gap:8px;font-size:14.5px;color:var(--ink-1);padding:4px 0;cursor:pointer}
+.choice input{accent-color:var(--ink-1);width:16px;height:16px}
+fieldset.field{border:0;padding:0;margin:0}
+.picks{display:flex;flex-direction:column;gap:2px;padding:4px 0 0 24px;max-height:200px;overflow:auto}
+.pkey{font:500 12.5px/1 var(--mono);color:var(--ink-2)}
+.toolList{list-style:none;padding:0;margin:20px 0 0;display:flex;flex-direction:column;gap:8px;font-size:15px}
+.tick{display:inline-block;width:18px;color:var(--ink-1);font-weight:600}

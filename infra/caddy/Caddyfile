@@ -1,0 +1,53 @@
+# Jade's one public origin. Hostname from the environment (JADE_HOST in /opt/jade/.env), so moving to a
+# real domain is an .env change plus a redeploy. Caddy gets and renews the TLS certificate itself.
+#
+#   /api/*  -> api:3001 with the /api prefix stripped (/api/v1/... -> /v1/..., /api/healthz -> /healthz)
+#   /ws     -> api:3001 (WebSocket; the session cookie rides on the upgrade)
+#   /mcp    -> api:3001 (agents' MCP endpoint; /api/mcp works too)
+#   else    -> web:3000 (Next.js)
+#
+# Streams: `flush_interval -1` sends every byte from the api as soon as it is written, so the chat's SSE reply
+# and MCP streams are never held back. (Caddy also flushes text/event-stream on its own.) Note: with -1 Caddy
+# does not cancel the upstream request when the browser disconnects early (caddy issue #4922).
+
+{$JADE_HOST} {
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		X-Content-Type-Options "nosniff"
+		Referrer-Policy "strict-origin-when-cross-origin"
+		Content-Security-Policy "frame-ancestors 'none'"
+		X-Frame-Options "DENY"
+		-Server
+	}
+
+	# Compress, but never a stream: encoding the chat's SSE reply or an MCP stream could hold bytes back.
+	@compressible {
+		not path /ws /mcp /mcp/* /api/mcp /api/mcp/* /api/v1/chat /api/v1/chat/*
+	}
+	encode @compressible zstd gzip
+
+	handle_path /api/* {
+		reverse_proxy api:3001 {
+			flush_interval -1
+		}
+	}
+
+	handle /ws {
+		reverse_proxy api:3001
+	}
+
+	@mcp path /mcp /mcp/*
+	handle @mcp {
+		reverse_proxy api:3001 {
+			flush_interval -1
+		}
+	}
+
+	handle {
+		reverse_proxy web:3000
+	}
+}
+
+# Other sites served by this Caddy (static, outside Jade): /opt/jade/sites/*.caddy, mounted at /srv/sites.
+# A glob that matches nothing imports nothing, so a server without extra sites is unaffected.
+import /srv/sites/*.caddy

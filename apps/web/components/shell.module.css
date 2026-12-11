@@ -1,0 +1,146 @@
+/* The app shell (redesign 2026-12, mockups/jade.css "app shell (inverted L)"). Sidebar 240 on the ground; the screen is
+   one surface inset 8 px (top, right, bottom) with a hairline and a 10 px radius. Motion: transform and opacity only. */
+.app{display:grid;grid-template-columns:var(--side-w) minmax(0,1fr);height:100vh;height:100dvh;overflow:hidden}
+
+/* ---------- sidebar ---------- */
+.side{display:flex;flex-direction:column;gap:2px;min-height:0;padding:10px 8px 10px 10px;color:var(--ink-2);overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none}
+.side::-webkit-scrollbar{display:none}
+.top{display:flex;align-items:center;gap:4px}
+.top > :first-child{flex:1;min-width:0}
+.ws{display:flex;align-items:center;gap:8px;height:36px;padding:0 8px;border-radius:var(--r-ctl);font-weight:550;font-size:13.5px;letter-spacing:-.003em;color:var(--ink-1);width:100%;text-align:left;min-width:0}
+/* The workspace's initial in a small square (not the Jade mark: that read as a tick). */
+.wsmark{display:grid;place-items:center;width:20px;height:20px;border-radius:5px;flex:none;font-size:11px;font-weight:600;line-height:1;color:var(--on-ink);background:var(--ink-1)}
+.wsname{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chev{margin-left:auto;color:var(--ink-3)}
+.wswrap{position:relative}
+.wsbtn{transition:background-color var(--t-fast) var(--ease)}
+.wsbtn:hover,.wsbtn[aria-expanded="true"]{background:var(--hover)}
+.wsav{width:18px;height:18px;font-size:10px}
+.wsitem{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wsrole{margin-left:auto;font-size:12px;color:var(--ink-3);display:inline-flex;align-items:center}
+.wsrole svg{color:var(--jade)}
+.wserr{padding:6px 10px;font-size:12px;color:var(--red)}
+
+.search{display:flex;align-items:center;gap:8px;height:32px;margin:6px 0 10px;padding:0 6px 0 9px;border-radius:var(--r-ctl);background:var(--raised);box-shadow:inset 0 0 0 1px var(--line);color:var(--ink-3);font-size:13px;width:100%;text-align:left;flex:none}
+.search:hover{box-shadow:inset 0 0 0 1px var(--control-strong)}
+.search > span:first-of-type{flex:1}
+.search :global(.kbd){margin-left:auto}
+
+.navs{display:flex;flex-direction:column;gap:2px}
+.nav{position:relative;display:flex;align-items:center;gap:9px;height:30px;padding:0 8px;border-radius:var(--r-ctl);font-size:13.5px;color:var(--ink-2);min-width:0;flex:none;
+  transition:background-color var(--t-fast) var(--ease),color var(--t-fast) var(--ease)}
+.ic{color:var(--ink-3);transition:color var(--t-fast) var(--ease)}
+.nav:hover{background:var(--hover);color:var(--ink-1)}
+.nav.on{background:var(--select);color:var(--ink-1);font-weight:500}
+.nav.on .ic{color:var(--ink-1)}
+.label{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.count{margin-left:auto;font-size:12px;color:var(--ink-3);font-weight:450}
+.count.amber{color:var(--amber);font-weight:550}
+.livecount{margin-left:auto;display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--ink-3)}
+.livecount i{width:6px;height:6px;border-radius:50%;background:var(--jade)}
+/* Shortcut hints appear on hover only (keyboard hints visible, never noisy). */
+.hint{margin-left:auto;display:inline-flex;gap:3px;opacity:0;transform:translateX(-2px);transition:opacity var(--t-fast) var(--ease),transform var(--t-fast) var(--ease)}
+.hint :global(.kbd){margin-left:0;min-width:16px;height:16px;font-size:10.5px}
+.nav:hover .hint,.nav:focus-visible .hint{opacity:1;transform:none}
+.pdot{display:grid;place-items:center;width:16px;height:16px}
+
+.group{display:flex;align-items:center;justify-content:space-between;height:28px;margin-top:14px;padding:0 4px 0 8px;font-size:12px;font-weight:500;color:var(--ink-3);flex:none}
+.groupAdd{display:grid;place-items:center;width:22px;height:22px;border-radius:var(--r-ctl);color:var(--ink-3);transition:background-color var(--t-fast) var(--ease),color var(--t-fast) var(--ease)}
+.groupAdd:hover{background:var(--hover);color:var(--ink-1)}
+.none{font-size:13px;color:var(--ink-3);padding:4px 8px 6px}
+
+.foot{margin-top:auto;display:flex;flex-direction:column;gap:2px;padding-top:12px}
+
+/* Who is working on what: quiet, on the ground, one state glyph. */
+.agentcard{display:block;margin:0 0 8px;padding:9px 10px 10px;border-radius:var(--r-card);box-shadow:inset 0 0 0 1px var(--line);background:color-mix(in oklab,var(--raised) 55%,transparent);font-size:12.5px;line-height:17px;color:var(--ink-2);transition:background-color var(--t-fast) var(--ease)}
+a.agentcard:hover{box-shadow:inset 0 0 0 1px var(--control-strong);background:var(--raised)}
+.who{display:flex;align-items:center;gap:7px;font-size:13px;font-weight:500;color:var(--ink-1);min-width:0}
+.whoName{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.more{margin-left:auto;font-size:12px;font-weight:450;color:var(--ink-3)}
+.doing{margin-top:3px;padding-left:21px;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow-wrap:anywhere}
+.doing :global(.mono){font-size:12px;color:var(--ink-3)}
+.w_working{color:var(--jade-text);font-weight:500}
+.w_waiting_on_you,.w_looping{color:var(--amber);font-weight:500}
+.w_expired{color:var(--red);font-weight:500}
+.w_quiet,.w_paused,.w_ended{color:var(--ink-3);font-weight:500}
+.idle{width:14px;height:14px;border-radius:50%;box-shadow:inset 0 0 0 1.5px var(--ink-4);flex:none}
+.cardlink{color:var(--ink-1);text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:3px;transition:text-decoration-color var(--t-fast) var(--ease)}
+.cardlink:hover{text-decoration-color:var(--ink-3)}
+
+.me{position:relative;display:flex;align-items:center;gap:2px;height:36px;margin-top:4px;font-size:13px;color:var(--ink-2)}
+.meBtn{display:flex;align-items:center;gap:8px;height:32px;padding:0 6px 0 8px;border-radius:var(--r-ctl);min-width:0;flex:1;text-align:left;transition:background-color var(--t-fast) var(--ease)}
+.meBtn:hover,.meBtn[aria-expanded="true"]{background:var(--hover)}
+.name{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.iconbtn{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:var(--r-ctl);color:var(--ink-3);flex:none;
+  transition:background-color var(--t-fast) var(--ease),color var(--t-fast) var(--ease),transform var(--t-fast) var(--ease)}
+.iconbtn:hover{background:var(--hover);color:var(--ink-1)}
+.iconbtn:active{transform:scale(.94);transition-duration:60ms}
+.sideclose{display:none}
+
+/* Menus: raised, hairline + shadow, rise 3 px and fade in (160 ms). */
+.menu{position:absolute;z-index:40;min-width:232px;padding:4px;border-radius:var(--r-card);background:var(--raised);box-shadow:var(--shadow),0 0 0 1px var(--line);animation:menuIn var(--t-menu) var(--ease)}
+@keyframes menuIn{from{opacity:0;transform:translateY(-3px)}}
+.wsmenu{top:calc(100% + 4px);left:0;right:0}
+.memenu{left:0;bottom:calc(100% + 6px);animation-name:menuUp}
+@keyframes menuUp{from{opacity:0;transform:translateY(3px)}}
+.mh{padding:8px 10px 4px;font-size:12px;color:var(--ink-3)}
+.rule{border:0;border-top:1px solid var(--line-soft);margin:4px -4px}
+.id{padding:8px 10px 10px;border-bottom:1px solid var(--line-soft);margin-bottom:4px;min-width:0}
+.id b{display:block;font-weight:550;color:var(--ink-1);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.id span{display:block;color:var(--ink-3);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.item{display:flex;align-items:center;gap:10px;width:100%;height:32px;padding:0 10px;border-radius:var(--r-ctl);font-size:13px;color:var(--ink-1);text-align:left}
+.item svg{color:var(--ink-3)}
+.item:hover,.item:focus-visible{background:var(--select)}
+
+/* ---------- the content surface ---------- */
+.main{position:relative;min-width:0;min-height:0;margin:8px 8px 8px 0;background:var(--surface);border-radius:var(--r-card);box-shadow:0 0 0 1px var(--line);display:flex;flex-direction:column;overflow:hidden}
+.scroll{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain}
+/* Page: header padding 14/32/10, content 4/32/48 (one padding here; ViewHeader sits at the top). Max width 1180. */
+.content{max-width:1180px;padding:14px 32px 48px}
+/* Split screens (Inbox): the page owns the whole surface and scrolls inside its panes. */
+.scrollFull{overflow:hidden;display:flex;flex-direction:column}
+.contentFull{max-width:none;padding:0;flex:1;min-height:0;display:flex;flex-direction:column}
+/* Settings pages center themselves (max 760, 40 px padding). */
+.contentSettings{max-width:none;padding:0}
+/* In Settings the sidebar is only the phone's sheet: the settings sub-nav has its column on a desktop. */
+@media (min-width:761px){.sheetOnly{display:none !important}}
+
+/* ---------- phone: top bar, sheet, tab bar ---------- */
+.topbar,.tabbar,.sidescrim{display:none}
+
+@media (max-width:760px){
+  .app{display:block;height:auto;min-height:100dvh;overflow:visible}
+  .main{margin:0;border-radius:0;box-shadow:none;overflow:visible;min-height:100dvh;padding-bottom:calc(84px + env(safe-area-inset-bottom))}
+  .scroll{overflow:visible}
+  .content{padding:8px 16px 40px}
+  .scrollFull{overflow:visible;display:block}
+  .contentFull{padding:0;display:block}
+  .contentSettings{padding:0}
+
+  .topbar{display:flex;align-items:center;gap:6px;position:sticky;top:0;z-index:20;height:48px;padding:0 8px;background:color-mix(in oklab,var(--surface) 88%,transparent);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
+  .topbar::after{content:"";position:absolute;left:0;right:0;bottom:0;height:1px;background:var(--line-soft);opacity:0;transition:opacity var(--t-fast) var(--ease)}
+  .topbar .iconbtn{width:40px;height:40px;color:var(--ink-2)}
+  .tname{flex:1;min-width:0;text-align:center;font-weight:600;font-size:15px;letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;opacity:0;transform:translateY(4px);transition:opacity var(--t-menu) var(--ease),transform var(--t-menu) var(--ease)}
+  .scrolled .tname{opacity:1;transform:none}
+  .scrolled::after{opacity:1}
+
+  /* The sidebar is a sheet from the left, on the ground; it only animates while .moving (useSheetMoving). */
+  .side{position:fixed;top:0;bottom:0;left:0;z-index:50;width:min(300px,86vw);padding:12px 10px calc(12px + env(safe-area-inset-bottom));background:var(--ground);box-shadow:var(--shadow);transform:translate3d(-104%,0,0);visibility:hidden;touch-action:pan-y}
+  .side.open{transform:none;visibility:visible}
+  .side.moving{transition:transform var(--t-panel) var(--ease),visibility 0s linear var(--t-panel)}
+  .side.open.moving{transition:transform var(--t-panel) var(--ease),visibility 0s}
+  .sideclose{display:inline-grid;width:36px;height:36px}
+  .nav{height:36px;font-size:15px}
+  .hint{display:none}
+  .sidescrim{display:block;position:fixed;inset:0;z-index:45;background:var(--scrim);opacity:0;pointer-events:none;transition:opacity var(--t-panel) var(--ease)}
+  .sidescrim.open{opacity:1;pointer-events:auto}
+
+  /* The floating tab bar: 60 px, 12 px from the edges, 16 px radius. */
+  .tabbar{display:flex;position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:30;height:60px;padding:0 4px;align-items:stretch;justify-content:space-around;
+    background:var(--raised);border-radius:16px;box-shadow:var(--shadow),0 0 0 1px var(--line)}
+  .tab{position:relative;flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:10.5px;font-weight:500;color:var(--ink-3);border-radius:12px;transition:color var(--t-fast) var(--ease),transform var(--t-fast) var(--ease)}
+  .tab[aria-current="page"]{color:var(--ink-1)}
+  .tab:active{transform:scale(.94);transition-duration:60ms}
+  .badge{position:absolute;top:7px;left:calc(50% + 6px);min-width:16px;height:16px;padding:0 4px;border-radius:8px;background:var(--amber-tint);color:var(--amber);font-size:10px;font-weight:600;display:grid;place-items:center}
+  .livedot{position:absolute;top:11px;left:calc(50% + 9px);width:6px;height:6px;border-radius:50%;background:var(--jade);box-shadow:0 0 0 2px var(--raised)}
+}

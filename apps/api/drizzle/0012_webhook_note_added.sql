@@ -1,0 +1,3 @@
+-- Webhooks (Task 24 fix round 1): hooks may subscribe to task.note_added (notes, checkpoints, release reasons).
+ALTER TABLE "webhooks" DROP CONSTRAINT "webhooks_events_ck";--> statement-breakpoint
+ALTER TABLE "webhooks" ADD CONSTRAINT "webhooks_events_ck" CHECK (cardinality("webhooks"."events") > 0 and "webhooks"."events" <@ array['task.created','task.updated','task.completed','task.deleted','task.assigned_to_agent','task.note_added']::text[]);

@@ -1,0 +1,326 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>(3) Claude Code on ORB-12 · Jade</title>
+<link rel="icon" href="data:,">
+<script>try{document.documentElement.dataset.theme=new URLSearchParams(location.search).get('theme')||localStorage.getItem('jm-theme')||'light'}catch(e){}</script>
+<link rel="stylesheet" href="jade.css">
+<script src="jade.js"></script>
+<style>
+  .hdr{min-height:52px;padding-top:12px;padding-bottom:0}
+  .runhead{display:flex;align-items:flex-start;gap:16px;padding:14px 32px 0}
+  .bigring{position:relative;width:44px;height:44px;flex:none;margin-top:2px}
+  .bigring svg{width:44px;height:44px;transform:rotate(-90deg)}
+  .bigring .trk{fill:none;stroke:var(--line);stroke-width:2.5}
+  .bigring .arc{fill:none;stroke:var(--jade);stroke-width:2.5;stroke-linecap:round;transition:stroke-dasharray 900ms linear,stroke var(--t-fast) var(--ease)}
+  .bigring.refill .arc{transition:stroke-dasharray 420ms var(--ease)}
+  .bigring.held .arc{stroke:var(--amber)} .bigring.paused .arc{stroke:var(--ink-4)}
+  .bigring b{position:absolute;inset:0;display:grid;place-items:center;font-size:11.5px;font-weight:550;color:var(--ink-2)}
+  .rh-main{flex:1;min-width:0}
+  .rh-title{display:flex;align-items:baseline;gap:10px;margin:0;font-size:22px;line-height:28px;font-weight:600;letter-spacing:-.018em}
+  .rh-title .id{font-size:14px;letter-spacing:0;font-weight:450}
+  .rh-meta{display:flex;flex-wrap:wrap;align-items:center;gap:4px 14px;margin-top:6px;font-size:12.5px;color:var(--ink-3)}
+  .rh-meta .who{display:inline-flex;align-items:center;gap:6px;color:var(--ink-2)}
+  .rh-meta .mono{font-size:12px;color:var(--ink-2)}
+  .rh-act{display:flex;align-items:center;gap:6px;flex:none;padding-top:2px}
+  .rtabs{display:flex;gap:2px;padding:18px 32px 0;border-bottom:1px solid var(--line-soft)}
+  .rtab{position:relative;height:36px;padding:0 10px;font-size:13px;font-weight:500;color:var(--ink-3);transition:color var(--t-fast) var(--ease)}
+  .rtab:hover{color:var(--ink-1)}
+  .rtab[aria-selected="true"]{color:var(--ink-1)}
+  .rtab[aria-selected="true"]::after{content:"";position:absolute;left:10px;right:10px;bottom:-1px;height:1.5px;background:var(--ink-1)}
+  .rtab .c{color:var(--ink-3);font-weight:450;margin-left:4px}
+  .body{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:40px;padding:24px 32px 48px;align-items:start}
+  .pane[hidden]{display:none}
+
+  /* timeline */
+  .tl{list-style:none;margin:0;padding:0;position:relative}
+  .tl::before{content:"";position:absolute;left:79px;top:10px;bottom:16px;width:1px;background:var(--line)}
+  .ev{position:relative;display:grid;grid-template-columns:56px 16px minmax(0,1fr);column-gap:16px;padding:7px 0;font-size:13.5px;line-height:20px;color:var(--ink-2)}
+  .ev .tt{font-family:"Geist Mono",monospace;font-size:12px;color:var(--ink-3);text-align:right;padding-top:1px}
+  .ev .nd{position:relative;z-index:1;width:16px;height:20px;display:grid;place-items:center;background:var(--surface)}
+  .ev .nd i{width:7px;height:7px;border-radius:50%;background:var(--ink-4)}
+  .ev .nd svg.ic{width:14px;height:14px;color:var(--ink-3)}
+  .ev .tx b{font-weight:500;color:var(--ink-1)}
+  .ev .tx .meta{margin-left:6px}
+  .ev.cp .nd svg.ic{color:var(--jade)}
+  .ev.cp .tx b{font-weight:550}
+  .ev .sub{margin:6px 0 2px;display:flex;flex-direction:column;gap:2px;font-size:13px;color:var(--ink-2)}
+  .ev .sub span{display:flex;gap:8px;align-items:baseline}
+  .ev .sub span::before{content:"";width:4px;height:4px;border-radius:50%;background:var(--ink-4);flex:none;transform:translateY(-2px)}
+  .qcard{margin-top:8px;padding:14px 16px;border-radius:var(--r-card);background:var(--raised);box-shadow:inset 0 0 0 1px var(--line)}
+  .qcard.waiting{box-shadow:inset 0 0 0 1px color-mix(in oklab,var(--amber) 40%,var(--line))}
+  .qcard p{margin:0 0 12px;font-size:14px;line-height:21px;color:var(--ink-1)}
+  .qcard .opts{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+  .qcard .row2{display:flex;gap:8px}
+  .qcard .row2 .field{flex:1}
+  .qcard .ans{display:flex;flex-direction:column;gap:6px;font-size:13.5px;color:var(--ink-1)}
+  .qcard .ans .meta{display:flex;align-items:center;gap:6px}
+  .qcard .ans svg.ic{color:var(--jade);width:14px;height:14px}
+  .ev.nowline .tx{color:var(--ink-3)}
+  .steer{margin:18px 0 0 88px}
+  .steer .field{height:36px}
+  .steer .meta{display:block;margin-top:6px}
+
+  /* aside */
+  .aside{display:flex;flex-direction:column;gap:22px;position:sticky;top:16px}
+  .box h3{margin:0 0 10px;font-size:12.5px;font-weight:550;color:var(--ink-2)}
+  .card{border-radius:var(--r-card);background:var(--raised);box-shadow:inset 0 0 0 1px var(--line);padding:14px}
+  .card .tt{margin:0 0 12px;font-size:14px;font-weight:550;line-height:20px}
+  .kv{display:grid;grid-template-columns:84px 1fr;row-gap:8px;font-size:13px}
+  .kv dt{color:var(--ink-3)} .kv dd{margin:0;display:flex;align-items:center;gap:6px;color:var(--ink-1)}
+  .stepl{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
+  .stepl li{display:grid;grid-template-columns:16px 1fr auto;gap:10px;align-items:center;height:30px;font-size:13px;color:var(--ink-3)}
+  .stepl li .d{width:14px;height:14px;border-radius:50%;box-shadow:inset 0 0 0 1.5px var(--ink-4)}
+  .stepl li.ok{color:var(--ink-2)} .stepl li.ok .d{background:var(--ink-3);box-shadow:none;position:relative}
+  .stepl li.ok .d::after{content:"";position:absolute;left:4px;top:4.5px;width:5px;height:3px;border:solid var(--surface);border-width:0 0 1.5px 1.5px;transform:rotate(-45deg)}
+  .stepl li.cur{color:var(--ink-1);font-weight:500} .stepl li.cur .d{box-shadow:inset 0 0 0 1.5px var(--amber);background:radial-gradient(circle,var(--amber) 3px,transparent 3.5px)}
+  .stepl.working li.cur .d{box-shadow:inset 0 0 0 1.5px var(--jade);background:radial-gradient(circle,var(--jade) 3px,transparent 3.5px)}
+  .stepl li .meta{font-size:12px}
+  .mem{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+  .mem li{display:grid;grid-template-columns:16px 1fr auto;gap:12px;align-items:start;padding:12px 14px;border-radius:var(--r-card);background:var(--raised);box-shadow:inset 0 0 0 1px var(--line);font-size:13.5px;line-height:20px}
+  .mem li svg.ic{margin-top:2px;color:var(--ink-3)}
+  .mem li .meta{font-size:12px}
+  .mem code,.qcard code{font-family:"Geist Mono",monospace;font-size:12.5px;padding:1px 5px;border-radius:4px;background:var(--select)}
+  .proof{display:grid;grid-template-columns:220px 1fr;gap:24px;align-items:center;padding:8px 0}
+  .proof img{width:220px;height:165px;object-fit:cover}
+  .proof p{margin:0 0 6px;font-size:15px;font-weight:550}
+  .proof span{font-size:13.5px;color:var(--ink-2);line-height:21px}
+
+  @media (max-width:1100px){ .body{grid-template-columns:1fr} .aside{position:static} }
+  @media (max-width:760px){
+    .runhead{flex-wrap:wrap;padding:4px 16px 0;gap:12px}
+    .rh-act{width:100%;order:3}
+    .rh-act .btn{flex:1;justify-content:center;height:40px}
+    .rh-title{font-size:19px;line-height:25px;flex-wrap:wrap;gap:2px 8px}
+    .rtabs{padding:14px 12px 0}
+    .body{padding:16px 16px 40px}
+    .tl::before{left:59px}
+    .ev{grid-template-columns:40px 16px minmax(0,1fr);column-gap:10px}
+    .steer{margin-left:0}
+    .ev .tx .meta{display:block;margin-left:0}
+    .rh-act .pop:first-of-type{flex:0 0 auto}
+    .proof{grid-template-columns:1fr}
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <nav class="side" data-active="agents" aria-label="Main"></nav>
+  <main class="main">
+    <header class="hdr">
+      <nav class="crumb"><a href="now.html">Agents</a><span data-icon="right"></span><span>Live</span><span data-icon="right"></span><span class="mono">run_7f3a</span></nav>
+      <span class="sp"></span>
+      <button class="iconbtn hide-m" data-toast="Previous run  K" aria-label="Previous run"><span data-icon="left" style="transform:rotate(90deg);display:inline-grid"></span></button>
+      <button class="iconbtn hide-m" data-toast="Next run  J" aria-label="Next run"><span data-icon="left" style="transform:rotate(-90deg);display:inline-grid"></span></button>
+    </header>
+
+    <section class="runhead">
+      <div class="bigring held" id="bigring"><svg viewBox="0 0 44 44"><circle class="trk" cx="22" cy="22" r="19"/><circle class="arc" cx="22" cy="22" r="19" pathLength="100" stroke-dasharray="60 100"/></svg><b id="bigring-l">18m</b></div>
+      <div class="rh-main">
+        <h1 class="rh-title"><span class="id">ORB-12</span>Move sign-in to passkeys</h1>
+        <div class="rh-meta">
+          <span data-st="waiting" id="st"></span>
+          <span class="who"><span class="avatar agent">CC</span>Claude Code</span>
+          <span class="mono">orbit-app @ feat/passkeys</span>
+          <span>Step <b style="font-weight:500;color:var(--ink-2)" id="stepn">4</b> of 7</span>
+          <span id="leasetxt">Lease held while it waits on you</span>
+          <span class="hide-m">Owner Sam</span>
+        </div>
+      </div>
+      <div class="rh-act" id="acts"></div>
+    </section>
+
+    <nav class="rtabs" role="tablist">
+      <button class="rtab" role="tab" aria-selected="true" data-p="tl">Timeline</button>
+      <button class="rtab" role="tab" aria-selected="false" data-p="mem">Memory used<span class="c">3</span></button>
+      <button class="rtab" role="tab" aria-selected="false" data-p="proof">Proof</button>
+    </nav>
+
+    <div class="body">
+      <div>
+        <div class="pane" id="p-tl">
+          <ol class="tl" id="tl">
+            <li class="ev"><span class="tt">13:12</span><span class="nd"><span data-st="claiming" data-bare></span></span><span class="tx"><b>Claimed ORB-12</b><span class="meta">30 min lease, renews on every call</span></span></li>
+            <li class="ev"><span class="tt">13:12</span><span class="nd"><span data-icon="memory"></span></span><span class="tx"><b>Read Orbit memory</b><span class="meta">3 rules, 1 earlier checkpoint</span></span></li>
+            <li class="ev"><span class="tt">13:14</span><span class="nd"><i></i></span><span class="tx">Created branch <span class="mono">feat/passkeys</span></span></li>
+            <li class="ev cp"><span class="tt">13:21</span><span class="nd"><span data-icon="bookmark"></span></span><span class="tx"><b>Checkpoint 1 of 7</b> · Plan written<span class="meta">7 steps</span></span></li>
+            <li class="ev cp"><span class="tt">13:33</span><span class="nd"><span data-icon="bookmark"></span></span><span class="tx"><b>Checkpoint 2 of 7</b> · WebAuthn library added<span class="meta mono">+120 −4</span></span></li>
+            <li class="ev"><span class="tt">13:40</span><span class="nd"><i></i></span><span class="tx">Ran the unit tests: 214 passed</span></li>
+            <li class="ev cp"><span class="tt">13:52</span><span class="nd"><span data-icon="bookmark"></span></span><span class="tx"><b>Checkpoint 3 of 7</b> · Passkey table and migration added<span class="meta mono">+212 −18</span></span></li>
+            <li class="ev"><span class="tt">13:58</span><span class="nd"><i></i></span><span class="tx">Counted test accounts with a password and no passkey: 1,204</span></li>
+            <li class="ev" id="ev-ask"><span class="tt">14:00</span><span class="nd"><span data-st="waiting" data-bare id="ask-glyph"></span></span><span class="tx"><b>Asked you</b>
+              <div class="qcard waiting" id="askcard">
+                <p>Existing users still have passwords. Should I keep password sign-in as a fallback for 30 days, or move everyone to passkeys at once?</p>
+                <div class="opts"><button class="chip" data-fill="Keep both for 30 days, then remove passwords.">Keep both for 30 days</button><button class="chip" data-fill="Passkeys only. Email everyone a sign-in link first.">Passkeys only</button></div>
+                <form class="row2" id="answer"><input class="field" placeholder="Write an answer…" aria-label="Answer"><button class="btn btn-primary" type="submit">Answer <span class="kbd">↵</span></button></form>
+              </div></span></li>
+            <li class="ev nowline" id="nowline"><span class="tt">now</span><span class="nd"><i style="background:var(--amber)"></i></span><span class="tx">Paused on step 4 until you answer</span></li>
+          </ol>
+          <form class="steer" id="steer" hidden><input class="field" placeholder="Send a note to Claude Code…" aria-label="Note to the agent"><span class="meta">Applies after its current tool call. It won't interrupt a write.</span></form>
+        </div>
+
+        <div class="pane" id="p-mem" hidden>
+          <ul class="mem">
+            <li><span data-icon="memory"></span><span>Ship auth changes behind a flag. Default the flag off in production.<br><span class="meta">Orbit rule · kept by Sam on 2 Dec</span></span><span class="meta">used at step 1</span></li>
+            <li><span data-icon="memory"></span><span>Run <code>pnpm e2e</code> before opening a PR.<br><span class="meta">Orbit rule · suggested by Codex, kept by Sam</span></span><span class="meta">step 6, pending</span></li>
+            <li><span data-icon="bookmark"></span><span>Checkpoint from ORB-5 (Codex): session table already has a <code>device_id</code> column.<br><span class="meta">Earlier run · 28 Nov</span></span><span class="meta">used at step 3</span></li>
+          </ul>
+        </div>
+
+        <div class="pane" id="p-proof" hidden>
+          <div class="proof"><img class="art" src="art/checkpoint-tight.png" alt=""><div><p>Proof shows up when the run is done</p><span>The pull request, its checks, the agent's closing note and the last checkpoint, in one place. Until then, every checkpoint is in the timeline.</span></div></div>
+        </div>
+      </div>
+
+      <aside class="aside">
+        <div class="box"><h3>Task</h3>
+          <div class="card">
+            <p class="tt">Move sign-in to passkeys</p>
+            <dl class="kv">
+              <dt>Status</dt><dd><span data-st="working" data-label="In progress" data-cls="i2" style="font-weight:450;color:var(--ink-1)"></span></dd>
+              <dt>Project</dt><dd><span class="dot d-orbit"></span>Orbit</dd>
+              <dt>Due</dt><dd>Fri 12 Dec</dd>
+              <dt>Owner</dt><dd><span class="avatar">S</span>Sam</dd>
+              <dt>PR</dt><dd class="i3">Not opened yet</dd>
+            </dl>
+          </div>
+        </div>
+        <div class="box"><h3>Plan · step <span id="stepn2">4</span> of 7</h3>
+          <ol class="stepl" id="stepl">
+            <li class="ok"><span class="d"></span><span>Plan</span><span class="meta">13:21</span></li>
+            <li class="ok"><span class="d"></span><span>Add WebAuthn library</span><span class="meta">13:33</span></li>
+            <li class="ok"><span class="d"></span><span>Passkey table and migration</span><span class="meta">13:52</span></li>
+            <li class="cur"><span class="d"></span><span>Sign-in screen</span><span class="meta" id="curmeta">waiting</span></li>
+            <li><span class="d"></span><span>Fallback flow</span><span></span></li>
+            <li><span class="d"></span><span>End-to-end tests</span><span></span></li>
+            <li><span class="d"></span><span>Open the PR</span><span></span></li>
+          </ol>
+        </div>
+      </aside>
+    </div>
+  </main>
+</div>
+<nav class="tabbar" data-active="agents" aria-label="Main"></nav>
+
+<div class="dlg" id="undo-dlg" role="dialog" aria-label="Undo run">
+  <div class="dlg-box">
+    <h3>Undo this run?</h3>
+    <div class="db">Jade puts ORB-12 back the way it was at 13:12: status, 3 checkpoints, 1 comment and the claim. Commits on <span class="mono">feat/passkeys</span> stay in git; Jade never touches your repo.</div>
+    <div class="df"><button class="btn btn-ghost" data-close>Cancel</button><button class="btn btn-danger-solid" id="undo-go">Undo run</button></div>
+  </div>
+</div>
+
+<script>
+let state = 'waiting';
+const I = (n) => Jade.icon(n);
+function renderActs() {
+  const a = document.getElementById('acts');
+  const primary = state === 'waiting' ? `<button class="btn btn-primary" data-a="answer">Answer <span class="kbd">↵</span></button>`
+    : state === 'paused' ? `<button class="btn btn-primary" data-a="pause">${I('play')}Resume <span class="kbd">P</span></button>`
+    : `<button class="btn btn-primary" data-a="pause">${I('pause')}Pause <span class="kbd">P</span></button>`;
+  const pauseSec = state === 'waiting' ? `<button class="btn btn-secondary hide-m" data-a="pause">Pause <span class="kbd">P</span></button>` : '';
+  a.innerHTML = `
+    <button class="btn btn-ghost hide-m" data-a="takeback">${I('takeback')}Take back <span class="kbd">T</span></button>
+    <span class="pop"><button class="btn btn-secondary" data-a="handoff">${I('handoff')}Hand off <span class="kbd">H</span></button>
+      <div class="menu" id="handoff-menu"><div class="mh">Hand off from checkpoint 3 to</div>
+        <button class="mi" data-to="Codex"><span class="avatar agent">CX</span>Codex<span class="r">2 runs</span></button>
+        <button class="mi" data-to="Cursor"><span class="avatar agent">CU</span>Cursor<span class="r">free</span></button>
+        <hr><button class="mi" data-to="me"><span class="avatar">S</span>Me<span class="r">My tasks</span></button></div></span>
+    ${pauseSec}${primary}
+    <span class="pop"><button class="iconbtn" data-a="more" aria-label="More">${I('more')}</button>
+      <div class="menu" id="more-menu">
+        <button class="mi" data-toast="Opens orbit-app on feat/passkeys in Cursor">${I('ext')}Open in Cursor</button>
+        <button class="mi" data-toast="Opens orbit-app on feat/passkeys in VS Code">${I('ext')}Open in VS Code</button>
+        <button class="mi" data-toast="Copied run_7f3a">${I('copy')}Copy run ID</button>
+        <hr><button class="mi danger" data-a="undo">${I('undo')}Undo run…</button></div></span>`;
+  a.querySelectorAll('[data-a]').forEach(b => b.onclick = (e) => { e.stopPropagation(); act(b.dataset.a); });
+  a.querySelectorAll('[data-to]').forEach(b => b.onclick = () => handTo(b.dataset.to));
+}
+function setState(s) {
+  state = s;
+  const st = document.getElementById('st'); st.dataset.st = s; Jade.renderStates(st.parentElement);
+  const br = document.getElementById('bigring');
+  br.classList.toggle('held', s === 'waiting'); br.classList.toggle('paused', s === 'paused');
+  document.getElementById('leasetxt').textContent = s === 'waiting' ? 'Lease held while it waits on you' : s === 'paused' ? 'Paused by Sam · lease held' : 'Lease renews on every call';
+  document.getElementById('stepl').classList.toggle('working', s === 'working');
+  document.getElementById('curmeta').textContent = s === 'waiting' ? 'waiting' : s === 'paused' ? 'paused' : 'now';
+  const nl = document.getElementById('nowline');
+  nl.querySelector('.tx').textContent = s === 'waiting' ? 'Paused on step 4 until you answer' : s === 'paused' ? 'Paused by Sam. Stops after its current tool call.' : 'Working on step 4 · last call just now';
+  nl.querySelector('.nd i').style.background = s === 'waiting' ? 'var(--amber)' : s === 'paused' ? 'var(--ink-4)' : 'var(--jade)';
+  document.getElementById('steer').hidden = s === 'waiting';
+  document.title = `${s === 'waiting' ? '(3)' : '(2)'} Claude Code on ORB-12 · Jade`;
+  renderActs();
+}
+let left = 1080;
+setInterval(() => {
+  if (state !== 'working') return;
+  left = Math.max(0, left - 1); paintBig();
+}, 1000);
+function paintBig() {
+  document.querySelector('#bigring .arc').setAttribute('stroke-dasharray', `${(left / 1800) * 100} 100`);
+  document.getElementById('bigring-l').textContent = Math.ceil(left / 60) + 'm';
+}
+function closeMenus() { document.querySelectorAll('.menu.open').forEach(m => m.classList.remove('open')); }
+function act(a) {
+  closeMenus();
+  if (a === 'answer') { document.querySelector('#answer input').focus(); return; }
+  if (a === 'pause') {
+    if (state === 'waiting') { setState('paused'); Jade.toast('Paused. Claude Code stops after its current call.', { undo: () => setState('waiting') }); return; }
+    const was = state; setState(state === 'paused' ? 'working' : 'paused');
+    Jade.toast(state === 'paused' ? 'Paused. Claude Code stops after its current call.' : 'Resumed', { undo: () => setState(was) });
+    return;
+  }
+  if (a === 'handoff') { document.getElementById('handoff-menu').classList.add('open'); document.querySelector('#handoff-menu .mi')?.focus(); return; }
+  if (a === 'more') { document.getElementById('more-menu').classList.add('open'); return; }
+  if (a === 'takeback') { Jade.toast('ORB-12 is yours. Claude Code released its claim at checkpoint 3.', { undo: () => {} }); return; }
+  if (a === 'undo') { document.getElementById('undo-dlg').classList.add('open'); document.getElementById('undo-go').focus(); }
+}
+function handTo(who) {
+  closeMenus();
+  Jade.toast(who === 'me' ? 'ORB-12 moved to My tasks, from checkpoint 3' : `Handed to ${who}. It resumes from checkpoint 3.`, { undo: () => {} });
+}
+document.addEventListener('DOMContentLoaded', () => {
+  renderActs();
+  // answer
+  const form = document.getElementById('answer');
+  document.querySelectorAll('#askcard [data-fill]').forEach(b => b.onclick = () => { form.querySelector('input').value = b.dataset.fill; form.querySelector('input').focus(); });
+  form.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const v = form.querySelector('input').value.trim() || 'Keep both for 30 days, then remove passwords.';
+    const card = document.getElementById('askcard'); card.classList.remove('waiting');
+    card.innerHTML = `<p style="color:var(--ink-2);margin-bottom:10px">Existing users still have passwords. Should I keep password sign-in as a fallback for 30 days, or move everyone to passkeys at once?</p>
+      <div class="ans"><span><b style="font-weight:550">Sam:</b> ${v.replace(/</g,'&lt;')}</span><span class="meta">${I('check')}Sent 14:04 → read by agent 14:04</span></div>`;
+    const g = document.getElementById('ask-glyph'); g.dataset.st = 'done'; Jade.renderStates(g.parentElement);
+    setState('working');
+    const br = document.getElementById('bigring'); br.classList.add('refill'); left = 1800; paintBig(); setTimeout(() => br.classList.remove('refill'), 450);
+  });
+  // tabs
+  document.querySelectorAll('.rtab').forEach(t => t.onclick = () => {
+    document.querySelectorAll('.rtab').forEach(x => x.setAttribute('aria-selected', x === t));
+    document.querySelectorAll('.pane').forEach(p => p.hidden = p.id !== 'p-' + t.dataset.p);
+  });
+  // steer
+  document.getElementById('steer').addEventListener('submit', (e) => {
+    e.preventDefault(); const i = e.target.querySelector('input'); if (!i.value.trim()) return;
+    const li = document.createElement('li'); li.className = 'ev';
+    li.innerHTML = `<span class="tt">14:06</span><span class="nd"><span class="avatar" style="width:16px;height:16px;font-size:9px">S</span></span><span class="tx"><b>You:</b> ${i.value.replace(/</g,'&lt;')}<span class="meta">delivered after the current call</span></span>`;
+    document.getElementById('tl').insertBefore(li, document.getElementById('nowline')); i.value = '';
+  });
+  // dialog
+  const dlg = document.getElementById('undo-dlg');
+  dlg.addEventListener('click', (e) => { if (e.target === dlg || e.target.closest('[data-close]')) dlg.classList.remove('open'); });
+  document.getElementById('undo-go').onclick = () => { dlg.classList.remove('open'); Jade.toast('Run undone. ORB-12 is back to Todo.', { undo: () => {} }); };
+  document.addEventListener('click', (e) => { if (!e.target.closest('.pop')) closeMenus(); });
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') { closeMenus(); dlg.classList.remove('open'); }
+    if (Jade.typingIn(e) || Jade.overlayOpen() || e.metaKey || e.ctrlKey || e.altKey) return;
+    if (e.key === 'p') act('pause');
+    else if (e.key === 'h') act('handoff');
+    else if (e.key === 't') act('takeback');
+    else if (e.key === 'Enter' && state === 'waiting' && !document.querySelector('.menu.open')) { e.preventDefault(); act('answer'); }
+  });
+});
+</script>
+</body>
+</html>

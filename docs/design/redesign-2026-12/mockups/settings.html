@@ -1,0 +1,303 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Settings · Jade</title>
+<link rel="icon" href="data:,">
+<script>try{document.documentElement.dataset.theme=new URLSearchParams(location.search).get('theme')||localStorage.getItem('jm-theme')||'light'}catch(e){}</script>
+<link rel="stylesheet" href="jade.css">
+<script src="jade.js"></script>
+<style>
+  .snav{display:flex;flex-direction:column;gap:2px;padding:10px 8px 10px 10px;color:var(--ink-2)}
+  .snav .backlink{display:flex;align-items:center;gap:8px;height:36px;padding:0 8px;border-radius:var(--r-ctl);font-size:13.5px;color:var(--ink-2);margin-bottom:12px}
+  .snav .backlink:hover{background:var(--hover);color:var(--ink-1)}
+  .snav .backlink .kbd{margin-left:auto}
+  .snav .grp{margin-top:10px}
+  .snav .nav{height:30px;padding-left:10px}
+  .scontent{max-width:760px;width:100%;margin:0 auto;padding:40px 40px 80px}
+  .ptitle{margin:0;font-size:22px;line-height:28px;font-weight:600;letter-spacing:-.018em}
+  .pdesc{margin:6px 0 0;font-size:13.5px;color:var(--ink-3)}
+  .sblock{margin-top:32px}
+  .sblock > h2{margin:0 0 10px;font-size:13px;font-weight:550;letter-spacing:-.005em}
+  .sgroup{border-radius:var(--r-card);background:var(--raised);box-shadow:0 0 0 1px var(--line)}
+  .srow{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:24px;min-height:60px;padding:12px 16px;border-top:1px solid var(--line-soft)}
+  .srow:first-child{border-top:0}
+  .srow .l b{display:block;font-weight:500;font-size:13.5px}
+  .srow .l span{display:block;font-size:12.5px;color:var(--ink-3);margin-top:2px}
+  .srow .r{display:flex;align-items:center;gap:8px}
+  .srow .field{width:260px}
+  .saved{display:inline-flex;align-items:center;gap:4px;font-size:12px;color:var(--jade-text);opacity:0;transition:opacity var(--t-menu) var(--ease)}
+  .saved.on{opacity:1}
+  .saved svg.ic{width:13px;height:13px}
+  .danger .sgroup{box-shadow:0 0 0 1px color-mix(in oklab,var(--red) 28%,var(--line))}
+  .danger h2{color:var(--red)}
+  .page[hidden]{display:none}
+
+  /* connect (first run) */
+  .connect{margin-top:28px;display:grid;grid-template-columns:240px minmax(0,1fr);gap:32px;align-items:center;padding:28px 28px 28px 20px;border-radius:12px;background:var(--raised);box-shadow:0 0 0 1px var(--line)}
+  .connect img{width:240px;height:180px;object-fit:cover}
+  .connect h2{margin:0;font-size:18px;line-height:24px;font-weight:600;letter-spacing:-.012em}
+  .connect p{margin:6px 0 16px;font-size:13.5px;line-height:21px;color:var(--ink-2)}
+  .cmd{display:flex;align-items:center;gap:8px;height:42px;padding:0 6px 0 14px;border-radius:8px;background:var(--surface);box-shadow:inset 0 0 0 1px var(--line);font-family:"Geist Mono",monospace;font-size:13px}
+  .cmd .pr{color:var(--ink-3)}
+  .cmd code{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .wait{display:flex;align-items:center;gap:8px;margin-top:14px;font-size:13px;color:var(--ink-3)}
+  .wait .st svg{animation:spin 2.4s linear infinite}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  .wait button{margin-left:auto;font-size:12.5px;color:var(--ink-3);text-decoration:underline;text-decoration-color:var(--ink-4);text-underline-offset:3px}
+  .wait.ok{color:var(--ink-1)}
+  .next{list-style:none;margin:32px 0 0;padding:0;display:grid;grid-template-columns:repeat(3,1fr);gap:24px}
+  .next li{padding-top:14px;border-top:1px solid var(--line)}
+  .next p{margin:8px 0 0;font-size:13px;line-height:20px;color:var(--ink-2)}
+  .tbl{width:100%;border-collapse:collapse;font-size:13.5px}
+  .tbl th{height:36px;padding:0 16px;text-align:left;font-size:12px;font-weight:500;color:var(--ink-3);border-bottom:1px solid var(--line-soft)}
+  .tbl td{height:48px;padding:0 16px;border-bottom:1px solid var(--line-soft);color:var(--ink-2)}
+  .tbl tr:last-child td{border-bottom:0}
+  .tbl td.n{color:var(--ink-1);font-weight:500}
+  .tbl td .mono{color:var(--ink-3)}
+  .tbl td:last-child{width:44px;padding-right:8px;text-align:right}
+  .tbl tr{transition:background-color var(--t-fast) var(--ease)}
+  .tbl tbody tr:hover{background:var(--hover)}
+  .themes{display:flex;gap:12px}
+  .th{display:flex;flex-direction:column;gap:8px;font-size:12.5px;color:var(--ink-2);align-items:flex-start}
+  .th .pv{width:120px;height:76px;border-radius:8px;box-shadow:0 0 0 1px var(--line);overflow:hidden;display:grid;grid-template-columns:34px 1fr;transition:box-shadow var(--t-fast) var(--ease)}
+  .th[aria-pressed="true"] .pv{box-shadow:0 0 0 2px var(--jade)}
+  .th[aria-pressed="true"]{color:var(--ink-1);font-weight:500}
+  .pv i{display:block}
+  .plans{display:grid;grid-template-columns:repeat(3,1fr);gap:0}
+  .plan{padding:18px 18px 16px;border-left:1px solid var(--line-soft)}
+  .plan:first-child{border-left:0}
+  .plan h3{margin:0;font-size:13.5px;font-weight:550}
+  .plan .pr{margin:8px 0 2px;font-size:22px;font-weight:600;letter-spacing:-.018em}
+  .plan .pr small{font-size:12.5px;font-weight:450;color:var(--ink-3);letter-spacing:0}
+  .plan ul{margin:10px 0 14px;padding:0;list-style:none;font-size:12.5px;color:var(--ink-2);display:flex;flex-direction:column;gap:4px}
+  .badge-cur{font-size:11.5px;color:var(--ink-3);font-weight:450;margin-left:6px}
+  @media (max-width:760px){
+    .app{grid-template-columns:1fr}
+    .snav{display:flex;flex-direction:row;overflow:auto;padding:8px 10px;gap:4px;border-bottom:1px solid var(--line-soft);background:var(--ground);position:sticky;top:0;z-index:5}
+    .snav .grp,.snav .backlink span:not(.ic){display:none}
+    .snav .backlink{margin:0;flex:none}
+    .snav .nav{flex:none;white-space:nowrap}
+    .snav .nav svg{display:none}
+    .scontent{padding:20px 16px 100px}
+    .srow{grid-template-columns:1fr;gap:10px}
+    .srow .field{width:100%}
+    .connect{grid-template-columns:1fr;padding:20px;text-align:left}
+    .connect img{width:200px;height:150px;margin:0 auto}
+    .plans{grid-template-columns:1fr}
+    .next{grid-template-columns:1fr;gap:16px}
+    .plan{border-left:0;border-top:1px solid var(--line-soft)}
+    .plan:first-child{border-top:0}
+    .tbl .hm{display:none}
+    .main{display:block}
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <nav class="snav" aria-label="Settings">
+    <a class="backlink" href="now.html" id="back"><span data-icon="left"></span><span>Back to app</span><span class="kbd">esc</span></a>
+    <div class="grp"><span>Account</span></div>
+    <a class="nav" href="#account" data-pg="account"><span>Profile</span></a>
+    <a class="nav" href="#appearance" data-pg="appearance"><span>Appearance</span></a>
+    <div class="grp"><span>Workspace</span></div>
+    <a class="nav" href="#workspace" data-pg="workspace"><span>General</span></a>
+    <a class="nav" href="#members" data-pg="members"><span>Members</span></a>
+    <a class="nav" href="#agents" data-pg="agents"><span>Agents & keys</span></a>
+    <a class="nav" href="#billing" data-pg="billing"><span>Plan & billing</span></a>
+    <a class="nav" href="#webhooks" data-pg="webhooks"><span>Webhooks</span></a>
+    <a class="nav" href="#ai" data-pg="ai"><span>Ask Jade AI</span></a>
+  </nav>
+  <main class="main">
+    <div class="scontent">
+
+      <!-- Account -->
+      <section class="page" id="pg-account" hidden>
+        <h1 class="ptitle">Profile</h1><p class="pdesc">How you appear to teammates and in agent receipts.</p>
+        <div class="sblock"><div class="sgroup">
+          <div class="srow"><div class="l"><b>Name</b><span>Shown on tasks you own and answers you send.</span></div><div class="r"><span class="saved"></span><input class="field" value="Sam" data-autosave></div></div>
+          <div class="srow"><div class="l"><b>Email</b><span>Sign-in codes go here.</span></div><div class="r"><input class="field" value="sam@example.com" data-autosave><span class="saved"></span></div></div>
+        </div></div>
+        <div class="sblock"><h2>Sign-in</h2><div class="sgroup">
+          <div class="srow"><div class="l"><b>Email code</b><span>A 6-digit code each time you sign in.</span></div><div class="r"><span class="tag tag-quiet">On</span></div></div>
+          <div class="srow"><div class="l"><b>Google</b><span>Connected as sam@example.com</span></div><div class="r"><button class="btn btn-ghost sm" data-toast="Disconnect Google (not mocked)">Disconnect</button></div></div>
+          <div class="srow"><div class="l"><b>Active sessions</b><span>This Mac, and Safari on iPhone.</span></div><div class="r"><button class="btn btn-secondary sm" data-toast="Signed out of 1 other session" >Sign out others</button></div></div>
+        </div></div>
+      </section>
+
+      <!-- Appearance -->
+      <section class="page" id="pg-appearance" hidden>
+        <h1 class="ptitle">Appearance</h1><p class="pdesc">Only affects this device.</p>
+        <div class="sblock"><h2>Theme</h2><div class="themes" id="themes">
+          <button class="th" data-t="light"><span class="pv" style="background:#f4f2ee"><i style="background:#f4f2ee"></i><i style="background:#fbfaf8;margin:6px 6px 6px 0;border-radius:4px;box-shadow:0 0 0 1px #e6e2db"></i></span>Light</button>
+          <button class="th" data-t="dark"><span class="pv" style="background:#121110"><i style="background:#121110"></i><i style="background:#191816;margin:6px 6px 6px 0;border-radius:4px;box-shadow:0 0 0 1px #2d2b27"></i></span>Dark</button>
+          <button class="th" data-t="system"><span class="pv" style="background:linear-gradient(90deg,#f4f2ee 50%,#121110 50%)"><i></i><i style="background:linear-gradient(90deg,#fbfaf8 50%,#191816 50%);margin:6px 6px 6px 0;border-radius:4px"></i></span>Match system</button>
+        </div></div>
+        <div class="sblock"><div class="sgroup">
+          <div class="srow"><div class="l"><b>Density</b><span>Compact fits about 30% more rows.</span></div><div class="r"><div class="seg-c" data-seg><button aria-pressed="true">Comfortable</button><button aria-pressed="false">Compact</button></div></div></div>
+          <div class="srow"><div class="l"><b>Shortcut hints</b><span>Show keys on buttons and menus.</span></div><div class="r"><button class="sw" role="switch" aria-checked="true" aria-label="Shortcut hints"></button></div></div>
+          <div class="srow"><div class="l"><b>Waiting count in the tab title</b><span>Shows “(2) Jade” when agents wait on you.</span></div><div class="r"><button class="sw" role="switch" aria-checked="true" aria-label="Tab title count"></button></div></div>
+        </div></div>
+      </section>
+
+      <!-- Workspace -->
+      <section class="page" id="pg-workspace" hidden>
+        <h1 class="ptitle">General</h1><p class="pdesc">Settings for everyone in Sam's studio.</p>
+        <div class="sblock"><div class="sgroup">
+          <div class="srow"><div class="l"><b>Workspace name</b></div><div class="r"><span class="saved"></span><input class="field" value="Sam's studio" data-autosave></div></div>
+          <div class="srow"><div class="l"><b>Address</b><span>Changing it breaks old links.</span></div><div class="r"><input class="field mono" value="jade.example.com/w/sams-studio" data-autosave style="font-size:12.5px"></div></div>
+        </div></div>
+        <div class="sblock"><h2>Claims and leases</h2><div class="sgroup">
+          <div class="srow"><div class="l"><b>Lease length</b><span>Renews on every agent call.</span></div><div class="r"><div class="seg-c" data-seg><button aria-pressed="false">15 min</button><button aria-pressed="true">30 min</button><button aria-pressed="false">1 h</button></div></div></div>
+          <div class="srow"><div class="l"><b>Mark as quiet after</b><span>Quiet is neutral. You're only told when a lease expires.</span></div><div class="r"><div class="seg-c" data-seg><button aria-pressed="true">15 min</button><button aria-pressed="false">30 min</button></div></div></div>
+        </div></div>
+        <div class="sblock danger"><h2>Danger zone</h2><div class="sgroup">
+          <div class="srow"><div class="l"><b>Delete workspace</b><span>Removes every project, task, key and memory. Can't be undone.</span></div><div class="r"><button class="btn btn-danger" style="box-shadow:inset 0 0 0 1px color-mix(in oklab,var(--red) 35%,var(--line))" data-toast="Asks you to type the workspace name first">Delete workspace…</button></div></div>
+        </div></div>
+      </section>
+
+      <!-- Members -->
+      <section class="page" id="pg-members" hidden>
+        <div style="display:flex;align-items:flex-end;gap:12px"><div style="flex:1"><h1 class="ptitle">Members</h1><p class="pdesc">3 of 5 seats used on Team.</p></div><button class="btn btn-primary" data-toast="Invite by email (not mocked)">Invite</button></div>
+        <div class="sblock"><div class="sgroup"><table class="tbl">
+          <thead><tr><th>Name</th><th class="hm">Email</th><th>Role</th><th></th></tr></thead>
+          <tbody>
+            <tr><td class="n"><span style="display:inline-flex;align-items:center;gap:8px"><span class="avatar">S</span>Sam</span></td><td class="hm">sam@example.com</td><td>Owner</td><td></td></tr>
+            <tr><td class="n"><span style="display:inline-flex;align-items:center;gap:8px"><span class="avatar">A</span>Alex Rivera</span></td><td class="hm">alex@example.com</td><td>Member</td><td><button class="iconbtn" aria-label="More" data-toast="Change role, remove (not mocked)"><span data-icon="more"></span></button></td></tr>
+            <tr><td class="n"><span style="display:inline-flex;align-items:center;gap:8px"><span class="avatar">N</span>Noor Haddad</span></td><td class="hm">noor@example.com</td><td><span class="tag tag-quiet">Invited</span></td><td><button class="iconbtn" aria-label="More" data-toast="Resend or cancel invite"><span data-icon="more"></span></button></td></tr>
+          </tbody></table></div></div>
+      </section>
+
+      <!-- Agents & keys -->
+      <section class="page" id="pg-agents" hidden>
+        <div style="display:flex;align-items:flex-end;gap:12px"><div style="flex:1"><h1 class="ptitle">Agents & keys</h1><p class="pdesc">Agents use a key to claim tasks, save checkpoints and ask you questions.</p></div><button class="btn btn-secondary" id="newkey" hidden data-toast="New key: pick projects, then copy it once">New key</button></div>
+
+        <div class="connect" id="connect">
+          <img class="art" src="art/lease-tight.png" alt="">
+          <div>
+            <h2>Connect your first agent</h2>
+            <p>Run this in a repo. It adds Jade to your agent and makes a key for this project only. Then the agent can claim a task.</p>
+            <div class="seg-c" id="agent-seg" style="margin-bottom:10px"><button aria-pressed="true" data-cmd="npx jade connect claude-code">Claude Code</button><button aria-pressed="false" data-cmd="npx jade connect codex">Codex</button><button aria-pressed="false" data-cmd="npx jade connect cursor">Cursor</button></div>
+            <div class="cmd"><span class="pr">$</span><code id="cmd">npx jade connect claude-code</code><button class="btn btn-secondary sm" id="copy" data-copy="npx jade connect claude-code"><span data-icon="copy"></span><span>Copy</span></button></div>
+            <div class="wait" id="wait"><span data-st="claiming" data-bare></span><span>Waiting for the first call…</span><button id="sim">Simulate it</button></div>
+          </div>
+        </div>
+
+        <ol class="next" id="next">
+          <li><span class="eyebrow">01 · Connect</span><p>The command adds Jade's MCP server and a key scoped to one project.</p></li>
+          <li><span class="eyebrow">02 · Claim</span><p>The agent claims a task and holds a 30-minute lease that renews on each call.</p></li>
+          <li><span class="eyebrow">03 · Watch</span><p>Its steps, checkpoints and questions show up in Now and the Inbox.</p></li>
+        </ol>
+
+        <div id="connected" hidden>
+          <div class="sblock"><h2>Agents</h2><div class="sgroup"><table class="tbl">
+            <thead><tr><th>Agent</th><th class="hm">Where</th><th>Last call</th><th class="hm">Runs today</th><th></th></tr></thead>
+            <tbody id="agent-rows">
+              <tr><td class="n"><span style="display:inline-flex;align-items:center;gap:8px"><span data-st="working" data-bare></span>Claude Code</span></td><td class="hm"><span class="mono">orbit-app</span></td><td data-ago="1">just now</td><td class="hm">1</td><td><button class="iconbtn" aria-label="More" data-toast="Pause agent, view runs"><span data-icon="more"></span></button></td></tr>
+            </tbody></table></div></div>
+          <div class="sblock"><h2>Keys</h2><div class="sgroup"><table class="tbl">
+            <thead><tr><th>Name</th><th class="hm">Key</th><th>Projects</th><th class="hm">Last used</th><th></th></tr></thead>
+            <tbody>
+              <tr><td class="n">orbit-app · Claude Code</td><td class="hm"><span class="mono">jade_live_k3f…a91c</span></td><td><span style="display:inline-flex;align-items:center;gap:6px"><span class="dot d-orbit"></span>Orbit</span></td><td class="hm" data-ago="1">just now</td><td><span class="pop"><button class="iconbtn" aria-label="Key actions" data-menu><span data-icon="more"></span></button><div class="menu"><button class="mi" data-toast="Rename (not mocked)">Rename</button><button class="mi" data-toast="Change projects (not mocked)">Change projects</button><hr><button class="mi danger" data-toast="Revoke asks you to confirm: agents using it stop at once">Revoke key…</button></div></span></td></tr>
+            </tbody></table></div></div>
+          <div class="sblock"><h2>Connect another agent</h2><div class="cmd"><span class="pr">$</span><code>npx jade connect</code><button class="btn btn-secondary sm" data-copy="npx jade connect"><span data-icon="copy"></span><span>Copy</span></button></div></div>
+        </div>
+      </section>
+
+      <!-- Billing -->
+      <section class="page" id="pg-billing" hidden>
+        <h1 class="ptitle">Plan & billing</h1><p class="pdesc">You're on Free. Prices in INR, billed monthly, cancel any time.</p>
+        <div class="sblock"><div class="sgroup plans">
+          <div class="plan"><h3>Free<span class="badge-cur">Current</span></h3><div class="pr">₹0</div><ul><li>1 person</li><li>3 projects</li><li>2 agent keys</li></ul><button class="btn btn-secondary sm" disabled style="opacity:.55;cursor:default">Current plan</button></div>
+          <div class="plan"><h3>Pro</h3><div class="pr">₹999 <small>/ month</small></div><ul><li>1 person</li><li>Unlimited projects and keys</li><li>Memory and checkpoints</li></ul><button class="btn btn-primary sm" data-toast="Opens Razorpay checkout">Upgrade to Pro</button></div>
+          <div class="plan"><h3>Team</h3><div class="pr">₹799 <small>/ seat / month</small></div><ul><li>Everything in Pro</li><li>Shared projects and memory</li><li>Roles and audit log</li></ul><button class="btn btn-secondary sm" data-toast="Opens Razorpay checkout">Choose Team</button></div>
+        </div></div>
+        <div class="sblock"><h2>Invoices</h2><div class="sgroup"><div class="srow"><div class="l"><span style="margin:0">No invoices yet.</span></div></div></div></div>
+      </section>
+
+      <!-- Webhooks -->
+      <section class="page" id="pg-webhooks" hidden>
+        <div style="display:flex;align-items:flex-end;gap:12px"><div style="flex:1"><h1 class="ptitle">Webhooks</h1><p class="pdesc">Jade posts signed JSON when something needs a person.</p></div><button class="btn btn-secondary" data-toast="Add endpoint (not mocked)">Add endpoint</button></div>
+        <div class="sblock"><div class="sgroup">
+          <div class="srow"><div class="l"><b class="mono" style="font-size:13px">https://hooks.example.com/jade</b><span>run.waiting · run.done · claim.expired</span></div><div class="r"><span class="tag tag-jade">200 · 2m ago</span><button class="iconbtn" aria-label="More" data-toast="Send test, view deliveries, delete"><span data-icon="more"></span></button></div></div>
+          <div class="srow"><div class="l"><b>Signing secret</b><span>Verify the Jade-Signature header with this.</span></div><div class="r"><span class="mono i3">whsec_••••••••••••</span><button class="btn btn-ghost sm" data-toast="Revealed for 30 seconds">Reveal</button></div></div>
+        </div></div>
+      </section>
+
+      <!-- Ask Jade AI -->
+      <section class="page" id="pg-ai" hidden>
+        <h1 class="ptitle">Ask Jade AI</h1><p class="pdesc">Bring your own key. It's used for Ask Jade and the morning brief, never for agents.</p>
+        <div class="sblock"><div class="sgroup">
+          <div class="srow"><div class="l"><b>Provider</b></div><div class="r"><div class="seg-c" data-seg><button aria-pressed="true">Anthropic</button><button aria-pressed="false">OpenAI</button><button aria-pressed="false">Google</button></div></div></div>
+          <div class="srow"><div class="l"><b>API key</b><span>Stored encrypted. Only the last 4 characters are shown.</span></div><div class="r"><span class="mono i3">sk-ant-••••••3f2a</span><button class="btn btn-secondary sm" data-toast="Paste a new key (not mocked)">Replace</button></div></div>
+          <div class="srow"><div class="l"><b>Morning brief</b><span>A short note in Ask Jade at 08:30 on weekdays.</span></div><div class="r"><button class="sw" role="switch" aria-checked="true" aria-label="Morning brief"></button></div></div>
+          <div class="srow"><div class="l"><b>Show receipts</b><span>Every change Ask Jade makes gets a receipt with Undo.</span></div><div class="r"><span class="tag tag-quiet">Always on</span></div></div>
+        </div></div>
+      </section>
+    </div>
+  </main>
+</div>
+
+<script>
+const PAGES = ['account','appearance','workspace','members','agents','billing','webhooks','ai'];
+function show() {
+  let h = location.hash.slice(1) || 'agents';
+  let connected = false;
+  if (h === 'agents-connected') { h = 'agents'; connected = true; }
+  if (!PAGES.includes(h)) h = 'agents';
+  PAGES.forEach(p => document.getElementById('pg-' + p).hidden = p !== h);
+  document.querySelectorAll('.snav .nav').forEach(a => { if (a.dataset.pg === h) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
+  if (connected) connect(true);
+  const cur = document.querySelector('.snav .nav[aria-current]'); if (cur && innerWidth < 761) cur.scrollIntoView({ inline: 'center', block: 'nearest' });
+  document.title = document.querySelector('#pg-' + h + ' .ptitle').textContent + ' · Settings · Jade';
+}
+function connect(silent) {
+  const w = document.getElementById('wait');
+  w.classList.add('ok');
+  w.innerHTML = `<span data-st="working" data-bare></span><span>Claude Code connected from <span class="mono">orbit-app</span> · first call just now</span>`;
+  Jade.renderStates(w);
+  document.getElementById('connected').hidden = false;
+  document.getElementById('newkey').hidden = false;
+  Jade.renderStates(document.getElementById('connected'));
+  if (!silent) Jade.toast('Claude Code is connected. It can claim Orbit tasks now.');
+  setTimeout(() => { const c = document.getElementById('connect'); if (c && !silent) c.scrollIntoView({ block: 'start', behavior: 'smooth' }); }, 50);
+  document.getElementById('next').hidden = true;
+  if (silent) document.getElementById('connect').hidden = true;
+}
+document.addEventListener('DOMContentLoaded', () => {
+  document.getElementById('sim').onclick = () => connect(false);
+  show();
+  window.addEventListener('hashchange', show);
+  document.querySelectorAll('#agent-seg button').forEach(b => b.onclick = () => {
+    document.querySelectorAll('#agent-seg button').forEach(x => x.setAttribute('aria-pressed', x === b));
+    document.getElementById('cmd').textContent = b.dataset.cmd; document.getElementById('copy').dataset.copy = b.dataset.cmd;
+  });
+  document.querySelectorAll('[data-seg]').forEach(s => s.querySelectorAll('button').forEach(b => b.onclick = () => {
+    s.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b)); flash(s.closest('.srow'));
+  }));
+  document.querySelectorAll('.sw').forEach(s => s.onclick = () => { s.setAttribute('aria-checked', s.getAttribute('aria-checked') !== 'true'); flash(s.closest('.srow')); });
+  document.querySelectorAll('[data-autosave]').forEach(f => f.addEventListener('change', () => flash(f.closest('.srow'))));
+  function flash(row) {
+    let s = row && row.querySelector('.saved');
+    if (!s && row) { s = document.createElement('span'); s.className = 'saved'; row.querySelector('.r').prepend(s); }
+    if (!s) return;
+    s.innerHTML = Jade.icon('check') + 'Saved'; s.classList.add('on'); clearTimeout(s._t); s._t = setTimeout(() => s.classList.remove('on'), 1600);
+  }
+  const ths = document.querySelectorAll('#themes .th');
+  const paint = () => ths.forEach(t => t.setAttribute('aria-pressed', t.dataset.t === (localStorage.getItem('jm-theme-pref') || document.documentElement.dataset.theme)));
+  ths.forEach(t => t.onclick = () => {
+    localStorage.setItem('jm-theme-pref', t.dataset.t);
+    Jade.setTheme(t.dataset.t === 'system' ? (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light') : t.dataset.t); paint();
+  });
+  paint();
+  document.querySelectorAll('[data-menu]').forEach(b => b.onclick = (e) => { e.stopPropagation(); b.nextElementSibling.classList.toggle('open'); });
+  document.addEventListener('click', (e) => { if (!e.target.closest('.pop')) document.querySelectorAll('.menu.open').forEach(m => m.classList.remove('open')); });
+  document.addEventListener('keydown', (e) => {
+    if (Jade.typingIn(e)) return;
+    if (e.key === 'Escape' && !document.querySelector('.menu.open')) location.href = 'now.html';
+    if (e.key === 'Escape') document.querySelectorAll('.menu.open').forEach(m => m.classList.remove('open'));
+  });
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,32 @@
+/* Settings → Agents & keys: first run and the first call (mockups/settings.html #agents). */
+.seg{display:inline-flex;flex-wrap:wrap;padding:2px;border-radius:8px;background:var(--select);gap:2px;margin:4px 0 10px}
+.seg button{height:26px;padding:0 10px;border-radius:6px;font-size:12.5px;font-weight:500;color:var(--ink-2);transition:background-color var(--t-fast) var(--ease),color var(--t-fast) var(--ease)}
+.seg button:hover{color:var(--ink-1)}
+.seg button[aria-checked="true"]{background:var(--raised);color:var(--ink-1);box-shadow:0 1px 2px rgb(22 19 15/.08),0 0 0 1px var(--line)}
+.connect{margin-top:8px}
+.connectBox{display:grid;grid-template-columns:240px minmax(0,1fr);gap:32px;align-items:center;padding:28px 28px 28px 20px;border-radius:12px;background:var(--raised);box-shadow:0 0 0 1px var(--line)}
+.art{width:240px;height:180px;object-fit:cover}
+.connectMain{min-width:0}
+.connectTitle{font:400 20px/26px var(--font-display);letter-spacing:-.005em;color:var(--ink-1)}
+.connectLead{margin:6px 0 12px;font-size:13.5px;line-height:21px;color:var(--ink-2)}
+.cmd{border-radius:8px;background:var(--surface);box-shadow:inset 0 0 0 1px var(--line);overflow:hidden}
+.where{display:block;padding:8px 12px 0;font-size:12px;color:var(--ink-3)}
+.cmd pre{margin:0;padding:6px 12px 10px;font:12.5px/19px var(--mono);color:var(--ink-1);white-space:pre-wrap;overflow-wrap:anywhere}
+.connectFoot{display:flex;gap:8px;margin-top:14px}
+.next{list-style:none;margin:28px 0 0;padding:0;display:grid;grid-template-columns:repeat(3,1fr);gap:24px}
+.next li{padding-top:14px;border-top:1px solid var(--line)}
+.next p{margin:8px 0 0;font-size:13px;line-height:20px;color:var(--ink-2)}
+.wait{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-top:16px;padding:10px 12px;border-radius:var(--r-card);background:var(--raised);box-shadow:inset 0 0 0 1px var(--line);font-size:13px;color:var(--ink-2);animation:in var(--t-menu) var(--ease)}
+.waitHint{flex-basis:100%;margin-left:22px;font-size:12.5px;color:var(--ink-3)}
+.spin{display:inline-grid;color:var(--ink-3);animation:spin 2.4s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes in{from{opacity:0;transform:translateY(3px)}}
+.ok{color:var(--ink-1)}
+@media (max-width:760px){
+  .connectBox{grid-template-columns:1fr;padding:20px;gap:16px}
+  .art{width:200px;height:150px;margin:0 auto}
+  .next{grid-template-columns:1fr;gap:16px}
+}
+@media (prefers-reduced-motion:reduce){.spin,.wait{animation:none}}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:30px}
+.finding{font-size:13px;color:var(--ink-2)}

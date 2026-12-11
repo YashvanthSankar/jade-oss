@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Jade redesign · mockups</title>
+<link rel="icon" href="data:,">
+<script>try{document.documentElement.dataset.theme=localStorage.getItem('jm-theme')||'light'}catch(e){}</script>
+<link rel="stylesheet" href="jade.css">
+<script src="jade.js"></script>
+<style>
+  body{height:auto}
+  .w{max-width:760px;margin:0 auto;padding:72px 32px 96px}
+  .hd{display:flex;align-items:center;gap:10px}
+  .hd b{font-size:17px;font-weight:600;letter-spacing:-.02em}
+  .hd .sp{flex:1}
+  h1{margin:40px 0 0;font-size:32px;line-height:1.15;font-weight:600;letter-spacing:-.025em}
+  .lede{margin:12px 0 0;font-size:15px;line-height:1.6;color:var(--ink-2);max-width:56ch}
+  .list{margin-top:36px;border-top:1px solid var(--line)}
+  .it{display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:14px;align-items:center;padding:16px 8px;margin:0 -8px;border-bottom:1px solid var(--line-soft);border-radius:var(--r-ctl);transition:background-color var(--t-fast) var(--ease)}
+  .it:hover{background:var(--hover)}
+  .it .n{font-family:"Geist Mono",monospace;font-size:12px;color:var(--ink-3)}
+  .it b{display:block;font-size:15px;font-weight:550}
+  .it span.d{display:block;margin-top:3px;font-size:13.5px;color:var(--ink-3);line-height:20px}
+  .it .go{color:var(--ink-3)}
+  .keys{margin-top:40px;display:grid;grid-template-columns:repeat(2,1fr);gap:8px 32px;font-size:13.5px;color:var(--ink-2)}
+  .keys div{display:flex;align-items:center;justify-content:space-between;height:30px;border-bottom:1px solid var(--line-soft)}
+  .keys .kk{display:flex;gap:4px}
+  h2{margin:48px 0 0;font-size:13px;font-weight:550}
+  @media (max-width:600px){ .w{padding:40px 20px 80px} .keys{grid-template-columns:1fr} }
+</style>
+</head>
+<body>
+<div class="w">
+  <div class="hd"><span data-mark="22"></span><b>jade</b><span class="sp"></span><span class="eyebrow">Redesign · round 1 · 10 Dec</span><button class="iconbtn" data-theme-icon aria-label="Toggle theme"></button></div>
+  <h1>Clickable mockups</h1>
+  <p class="lede">Throwaway HTML to react to before any app code changes. Fictional data only. Every screen works in light and dark, and on a phone. Press <span class="kbd">⌘K</span> or <span class="kbd">⌘J</span> on any app screen.</p>
+  <div class="list">
+    <a class="it" href="now.html"><span class="n">01</span><span><b>Now</b><span class="d">The new home. What needs you, live agents in every state, then today's tasks. Answer an agent inline.</span></span><span class="go" data-icon="right"></span></a>
+    <a class="it" href="inbox.html"><span class="n">02</span><span><b>Inbox</b><span class="d">Questions, rules to keep and expired claims in one list with a detail pane. J / K, Enter, E, A, R work.</span></span><span class="go" data-icon="right"></span></a>
+    <a class="it" href="run.html"><span class="n">03</span><span><b>Agent run</b><span class="d">One run: state and lease ring, timeline of steps and checkpoints, memory used. Answer, Pause (P), Hand off (H), Undo run.</span></span><span class="go" data-icon="right"></span></a>
+    <a class="it" href="settings.html#agents"><span class="n">04</span><span><b>Settings · Agents & keys</b><span class="d">Its own shell with a sub-nav. Opens on the first-run “connect your first agent” state. Press “Simulate it”.</span></span><span class="go" data-icon="right"></span></a>
+    <a class="it" href="now.html" data-ask><span class="n">05</span><span><b>Ask Jade</b><span class="d">A ⌘J sheet over any screen, with a morning brief and a receipt you can undo. Opens on Now.</span></span><span class="go" data-icon="right"></span></a>
+    <a class="it" href="site.html"><span class="n">06</span><span><b>Website</b><span class="d">Hero, one feature section and pricing in the same type, colour and drawings as the app. The product shot is the live Now screen.</span></span><span class="go" data-icon="right"></span></a>
+  </div>
+  <h2>Keys that work</h2>
+  <div class="keys">
+    <div>Command menu <span class="kk"><span class="kbd">⌘</span><span class="kbd">K</span></span></div>
+    <div>Ask Jade <span class="kk"><span class="kbd">⌘</span><span class="kbd">J</span></span></div>
+    <div>Go to Now / Inbox / Settings <span class="kk"><span class="kbd">G</span><span class="kbd">N</span><span class="kbd">I</span><span class="kbd">S</span></span></div>
+    <div>Move in a list <span class="kk"><span class="kbd">J</span><span class="kbd">K</span></span></div>
+    <div>Open / archive <span class="kk"><span class="kbd">↵</span><span class="kbd">E</span></span></div>
+    <div>Pause / hand off a run <span class="kk"><span class="kbd">P</span><span class="kbd">H</span></span></div>
+    <div>Undo the last action <span class="kk"><span class="kbd">Z</span></span></div>
+    <div>Back from Settings <span class="kk"><span class="kbd">esc</span></span></div>
+  </div>
+</div>
+<script>
+document.querySelector('[data-ask]').addEventListener('click', (e) => { e.preventDefault(); location.href = 'now.html#ask'; });
+</script>
+</body>
+</html>

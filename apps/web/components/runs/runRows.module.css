@@ -1,0 +1,42 @@
+/* Agent run rows (mockups/now.html "Live agents"): one dense 44 px row per run, hover bleeding to the edge. */
+.rows{display:flex;flex-direction:column}
+.row{position:relative;display:grid;align-items:center;grid-template-columns:132px minmax(140px,.9fr) minmax(190px,1.35fr) minmax(0,1.15fr) 88px 52px 28px;column-gap:16px;
+  min-height:44px;padding:0 12px;margin:0 -12px;border-radius:var(--r-ctl);cursor:pointer;transition:background-color var(--t-fast) var(--ease)}
+.row:hover{background:var(--hover)}
+.row.sel,.row[data-now-sel]{background:var(--select);transition:none}
+.row.sel::before,.row[data-now-sel]::before{content:"";position:absolute;left:0;top:9px;bottom:9px;width:2px;border-radius:2px;background:var(--jade)}
+.stc{min-width:0}
+.who{display:flex;flex-direction:column;min-width:0;line-height:17px}
+.who b{font-weight:500;font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.who :global(.mono){font-size:12px;color:var(--ink-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.task{display:flex;align-items:baseline;gap:8px;min-width:0;text-align:left;border-radius:4px}
+.task :global(.mono){flex:none;color:var(--ink-3)}
+.title{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;color:var(--ink-1)}
+.task:hover .title{text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:3px}
+.step{font-size:12.5px;color:var(--ink-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.meta{font-size:12.5px;color:var(--ink-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.amber{color:var(--amber)}
+.quiet{color:var(--ink-3)}
+.red{color:var(--red)}
+.sk{display:block;height:10px;border-radius:4px;background:var(--select);animation:skel 1.6s ease-in-out infinite}
+.skDot{display:block;width:14px;height:14px;border-radius:50%;background:var(--select);animation:skel 1.6s ease-in-out infinite}
+.skRow{cursor:default}
+.skRow:hover{background:none}
+@keyframes skel{50%{opacity:.45}}
+
+@media (max-width:1100px){
+  .row{grid-template-columns:118px minmax(130px,.9fr) minmax(170px,1.4fr) 76px 52px 28px}
+  .row > .step{display:none}
+}
+@media (max-width:760px){
+  .row{grid-template-columns:20px minmax(0,1fr) auto 28px;grid-template-areas:"g who ring m" "g task ring m";row-gap:2px;padding-top:8px;padding-bottom:8px;column-gap:10px}
+  .row > .stc{grid-area:g;align-self:start;padding-top:2px}
+  .row > .stc span[data-state] > span{display:none}
+  .row > .who{grid-area:who;flex-direction:row;gap:6px;align-items:baseline}
+  .row > .who :global(.mono){display:none}
+  .row > .task{grid-area:task;font-size:13px}
+  .row > .step,.row > .meta{display:none}
+  .row > :nth-child(6){grid-area:ring}
+  .row > :nth-child(7){grid-area:m}
+}
+@media (prefers-reduced-motion:reduce){.sk,.skDot{animation:none}}

@@ -1,0 +1,328 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>(3) Inbox · Jade</title>
+<link rel="icon" href="data:,">
+<script>try{document.documentElement.dataset.theme=new URLSearchParams(location.search).get('theme')||localStorage.getItem('jm-theme')||'light'}catch(e){}</script>
+<link rel="stylesheet" href="jade.css">
+<script src="jade.js"></script>
+<style>
+  .main{overflow:hidden}
+  .tabs{display:flex;gap:2px;margin-left:14px}
+  .tab{display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 10px;border-radius:var(--r-ctl);font-size:13px;font-weight:500;color:var(--ink-3);transition:background-color var(--t-fast) var(--ease),color var(--t-fast) var(--ease)}
+  .tab:hover{color:var(--ink-1);background:var(--hover)}
+  .tab[aria-selected="true"]{color:var(--ink-1);background:var(--select)}
+  .tab .c{font-size:12px;color:var(--ink-3);font-weight:450}
+  .split{flex:1;min-height:0;display:grid;grid-template-columns:400px minmax(0,1fr);border-top:1px solid var(--line-soft)}
+  .list{overflow:auto;padding:8px;border-right:1px solid var(--line-soft)}
+  .item{position:relative;display:grid;grid-template-columns:16px minmax(0,1fr) auto;column-gap:10px;row-gap:2px;padding:10px 12px;border-radius:8px;cursor:pointer;transition:background-color var(--t-fast) var(--ease)}
+  .item:hover{background:var(--hover)}
+  .item .g{grid-row:1/3;padding-top:3px}
+  .item .g .st svg{width:14px;height:14px}
+  .item .h{font-size:13.5px;color:var(--ink-1);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .item.unread .h{font-weight:550}
+  .item .tm{font-size:12px;color:var(--ink-3)}
+  .item .x{grid-column:2/4;display:flex;gap:7px;font-size:13px;color:var(--ink-2);min-width:0}
+  .item .x .t-title{color:var(--ink-2)}
+  .item .ud{position:absolute;right:12px;bottom:14px;width:6px;height:6px;border-radius:50%;background:var(--jade)}
+  .item:not(.unread) .ud{display:none}
+  .item .x{padding-right:14px}
+
+  .detail{display:flex;flex-direction:column;min-height:0;min-width:0}
+  .d-scroll{flex:1;overflow:auto;padding:28px 40px 40px}
+  .d-in{max-width:680px}
+  .d-kind{display:flex;align-items:center;gap:8px}
+  .d-title{margin:10px 0 6px;font-size:20px;line-height:27px;font-weight:600;letter-spacing:-.016em}
+  .d-meta{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;font-size:12.5px;color:var(--ink-3)}
+  .d-meta a{color:var(--ink-2);display:inline-flex;align-items:center;gap:4px}
+  .d-meta a:hover{color:var(--ink-1)}
+  .d-meta .who{display:inline-flex;align-items:center;gap:6px;color:var(--ink-2)}
+  .quote{margin:22px 0 0;font-size:15px;line-height:24px;color:var(--ink-1)}
+  .d-sec{margin-top:26px}
+  .d-sec h3{margin:0 0 8px;font-size:12.5px;font-weight:550;color:var(--ink-2)}
+  .ctx{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:2px}
+  .ctx li{display:grid;grid-template-columns:20px 1fr auto;gap:8px;align-items:center;min-height:30px;font-size:13.5px;color:var(--ink-2)}
+  .ctx li svg.ic{color:var(--ink-3)}
+  .ctx li .meta{font-size:12px}
+  .opts{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+  .opts .chip .kbd{height:16px;min-width:16px;font-size:10.5px}
+  .compose{border-radius:var(--r-card);background:var(--raised);box-shadow:inset 0 0 0 1px var(--line);transition:box-shadow var(--t-fast) var(--ease)}
+  .compose:focus-within{box-shadow:inset 0 0 0 1px var(--jade),0 0 0 3px var(--jade-tint)}
+  .compose textarea{display:block;width:100%;min-height:84px;padding:12px 14px 4px;border:0;outline:0;background:none;resize:none;font-size:14px;line-height:21px}
+  .compose textarea::placeholder{color:var(--ink-3)}
+  .compose .cf{display:flex;align-items:center;gap:8px;padding:8px 8px 8px 14px}
+  .compose .cf .meta{flex:1}
+  .rulebox{margin-top:20px;padding:14px 16px;border-radius:var(--r-card);background:var(--raised);box-shadow:inset 0 0 0 1px var(--line);font-size:15px;line-height:23px}
+  .rulebox code,.d-in code{font-family:"Geist Mono",monospace;font-size:13px;padding:1px 5px;border-radius:4px;background:var(--select)}
+  .scope{display:flex;flex-wrap:wrap;gap:6px}
+  .scope .tag{height:24px;padding:0 9px;background:var(--select);color:var(--ink-2);font-weight:450}
+  .tl{margin:0;padding:0;list-style:none;position:relative}
+  .tl li{position:relative;display:grid;grid-template-columns:56px 16px 1fr;gap:10px;align-items:start;padding:5px 0;font-size:13.5px;color:var(--ink-2)}
+  .tl li .tt{font-family:"Geist Mono",monospace;font-size:12px;color:var(--ink-3);padding-top:1px}
+  .tl li .pt{width:7px;height:7px;margin:6px 0 0 4px;border-radius:50%;background:var(--ink-4)}
+  .tl li.red .pt{background:var(--red)} .tl li.red{color:var(--red)}
+  .cp{display:grid;grid-template-columns:20px 1fr auto;gap:10px;align-items:center;padding:12px 14px;border-radius:var(--r-card);background:var(--raised);box-shadow:inset 0 0 0 1px var(--line);font-size:13.5px}
+  .cp svg.ic{color:var(--jade)}
+  .cp b{font-weight:550}
+  .pick{display:flex;flex-direction:column;border-radius:var(--r-card);box-shadow:inset 0 0 0 1px var(--line);background:var(--raised);overflow:hidden}
+  .pick label{display:grid;grid-template-columns:16px 20px 1fr auto;gap:10px;align-items:center;min-height:44px;padding:0 14px;font-size:13.5px;border-top:1px solid var(--line-soft);cursor:pointer;transition:background-color var(--t-fast) var(--ease)}
+  .pick label:first-child{border-top:0}
+  .pick label:hover{background:var(--hover)}
+  .pick input{accent-color:var(--jade);margin:0}
+  .pick .meta{font-size:12.5px}
+  .sentline{display:flex;align-items:center;gap:10px;margin-top:14px;font-size:13px;color:var(--ink-2)}
+  .sentline svg.ic{color:var(--jade)}
+  .sentline .arrow{color:var(--ink-4)}
+
+  .bar{display:flex;align-items:center;gap:6px;height:52px;padding:0 12px 0 40px;border-top:1px solid var(--line-soft);background:var(--surface);flex:none}
+  .bar .l{flex:1;min-width:0;font-size:13px;color:var(--ink-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .bar .l b{color:var(--ink-1);font-weight:500}
+  .bar .sep{width:1px;height:16px;background:var(--line);margin:0 4px}
+
+  .empty{display:grid;place-items:center;height:100%;text-align:center;padding:40px}
+  .empty img{width:200px;height:150px;object-fit:cover}
+  .empty p{margin:14px 0 4px;font-size:15px;font-weight:550}
+  .empty span{font-size:13.5px;color:var(--ink-3)}
+  .back{display:none}
+
+  @media (max-width:760px){
+    .tabs{order:3;width:100%;margin:6px 0 0 -4px;overflow:auto}
+    .split{grid-template-columns:1fr;border-top:0}
+    .list{border-right:0;padding:4px 8px}
+    .detail{display:none;position:fixed;inset:0;z-index:50;background:var(--surface)}
+    .split.open .detail{display:flex}
+    .d-scroll{padding:12px 18px 24px}
+    .bar{padding:0 12px;height:64px;padding-bottom:4px}
+    .bar .l,.bar .sep,.bar .hm{display:none}
+    .bar .btn{height:40px;flex:1;justify-content:center}
+    .back{display:flex;align-items:center;gap:6px;height:44px;margin:0 -6px 6px;font-size:14px;color:var(--ink-2)}
+    .item{padding:12px}
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <nav class="side" data-active="inbox" aria-label="Main"></nav>
+  <main class="main">
+    <header class="hdr">
+      <h1>Inbox</h1>
+      <div class="tabs" role="tablist" id="tabs">
+        <button class="tab" role="tab" aria-selected="true" data-f="all">All <span class="c" data-c="all"></span></button>
+        <button class="tab" role="tab" aria-selected="false" data-f="q">Questions <span class="c" data-c="q"></span></button>
+        <button class="tab" role="tab" aria-selected="false" data-f="r">Rules <span class="c" data-c="r"></span></button>
+        <button class="tab" role="tab" aria-selected="false" data-f="c">Claims <span class="c" data-c="c"></span></button>
+        <button class="tab" role="tab" aria-selected="false" data-f="t">Triage <span class="c">4</span></button>
+      </div>
+      <span class="sp"></span>
+      <button class="chip hide-m" data-toast="Project filter">All projects<span data-icon="down"></span></button>
+    </header>
+    <div class="split" id="split">
+      <div class="list" id="list" role="listbox" aria-label="Inbox items"></div>
+      <section class="detail" id="detail" aria-live="polite"></section>
+    </div>
+  </main>
+</div>
+<nav class="tabbar" data-active="inbox" aria-label="Main"></nav>
+
+<script>
+const I = (n) => Jade.icon(n);
+let ITEMS = [
+  { id:'q1', k:'q', st:'waiting', unread:true, h:'Claude Code asks', task:'ORB-12', tt:'Move sign-in to passkeys', ex:'Keep passwords as a fallback?', tm:'4m' },
+  { id:'r1', k:'r', st:'waiting', unread:true, h:'Rule to keep · Codex', task:'LUM-8', tt:'Run pnpm db:check before migrations', tm:'22m' },
+  { id:'c1', k:'c', st:'expired', unread:true, h:'Claim expired · Cursor', task:'HOM-4', tt:'Fix the energy chart time zone', tm:'38m' },
+  { id:'q2', k:'q', st:'waiting', unread:false, h:'Codex asks', task:'LUM-8', tt:'Free plan limit: 60 or 120 a minute?', tm:'1h' },
+  { id:'r2', k:'r', st:'waiting', unread:false, h:'Rule to keep · Claude Code', task:'ORB', tt:'Use the shared Button from ui/ on new screens', tm:'2h' },
+  { id:'c2', k:'c', st:'paused', unread:false, h:'Handed to you · Claude Code', task:'ORB-9', tt:'Name the shared module', tm:'3h' },
+];
+let filter = 'all', sel = 0, archived = [];
+const view = () => ITEMS.filter(i => filter === 'all' || i.k === filter);
+
+function renderList() {
+  const list = document.getElementById('list');
+  const v = view();
+  ['all','q','r','c'].forEach(k => { const el = document.querySelector(`[data-c="${k}"]`); el.textContent = k === 'all' ? ITEMS.length : ITEMS.filter(i => i.k === k).length; });
+  document.title = `(${ITEMS.filter(i=>i.unread).length}) Inbox · Jade`;
+  if (!v.length) { list.innerHTML = ''; renderEmpty(); return; }
+  sel = Math.min(sel, v.length - 1);
+  list.innerHTML = v.map((i, n) => `<div class="item ${i.unread?'unread':''} ${n===sel?'sel':''}" role="option" aria-selected="${n===sel}" data-i="${n}">
+    <span class="g"><span data-st="${i.st}" data-bare></span></span><span class="h">${i.h}</span><span class="tm">${i.tm}</span>
+    <span class="x"><span class="id">${i.task}</span><span class="t-title">${i.tt}</span></span><span class="ud"></span></div>`).join('');
+  Jade.renderStates(list);
+  list.querySelectorAll('.item').forEach(el => el.onclick = () => { select(+el.dataset.i); openDetail(); });
+  renderDetail();
+}
+function select(n) {
+  const v = view(); if (!v.length) return;
+  sel = Math.max(0, Math.min(v.length - 1, n));
+  document.querySelectorAll('#list .item').forEach((el, i) => { el.classList.toggle('sel', i === sel); el.setAttribute('aria-selected', i === sel); });
+  document.querySelector('#list .item.sel')?.scrollIntoView({ block: 'nearest' });
+  renderDetail();
+}
+function openDetail() {
+  const it = view()[sel]; if (!it) return;
+  it.unread = false;
+  document.querySelector('#list .item.sel')?.classList.remove('unread');
+  document.title = `(${ITEMS.filter(i=>i.unread).length}) Inbox · Jade`;
+  document.getElementById('split').classList.add('open');
+  const f = document.querySelector('#detail textarea, #detail [data-primary]');
+  f && f.focus();
+}
+function archive() {
+  const v = view(); const it = v[sel]; if (!it) return;
+  const at = ITEMS.indexOf(it);
+  ITEMS.splice(at, 1);
+  document.getElementById('split').classList.remove('open');
+  renderList();
+  Jade.toast(`${it.task} archived`, { undo: () => { ITEMS.splice(at, 0, it); renderList(); } });
+}
+function done(msg) {
+  const v = view(); const it = v[sel]; const at = ITEMS.indexOf(it);
+  ITEMS.splice(at, 1);
+  document.getElementById('split').classList.remove('open');
+  renderList();
+  Jade.toast(msg, { undo: () => { ITEMS.splice(at, 0, it); renderList(); } });
+}
+
+const back = `<button class="back" onclick="document.getElementById('split').classList.remove('open')">${I('left')}Inbox</button>`;
+function bar(label, actions) {
+  return `<div class="bar"><span class="l">${label}</span>${actions}</div>`;
+}
+function renderDetail() {
+  const d = document.getElementById('detail');
+  const it = view()[sel];
+  if (!it) return;
+  let html = '';
+  if (it.id === 'q1') html = `
+    <div class="d-scroll"><div class="d-in">${back}
+      <div class="d-kind"><span data-st="waiting"></span><span class="eyebrow">· Question</span></div>
+      <h2 class="d-title">Keep passwords as a fallback?</h2>
+      <div class="d-meta"><span class="who"><span class="avatar agent">CC</span>Claude Code</span><span class="mono">orbit-app @ feat/passkeys</span><span>Step 4 of 7</span><a href="run.html">Open run ${I('right')}</a></div>
+      <p class="quote">Existing users still have passwords. Should I keep password sign-in as a fallback for 30 days, or move everyone to passkeys at once? I'm paused until you answer; the lease is held.</p>
+      <div class="d-sec"><h3>What the agent sent with it</h3><ul class="ctx">
+        <li>${I('bookmark')}<span>Checkpoint 3: passkey table and migration added</span><span class="meta">13:52</span></li>
+        <li>${I('bolt')}<span>1,204 test accounts have a password and no passkey</span><span class="meta">13:58</span></li>
+        <li>${I('memory')}<span>Used memory: “Ship auth changes behind a flag”</span><span class="meta">Orbit</span></li>
+      </ul></div>
+      <div class="d-sec"><h3>Your answer</h3>
+        <div class="opts"><button class="chip" data-fill="Keep both for 30 days, then remove passwords."><span class="kbd">1</span>Keep both for 30 days</button><button class="chip" data-fill="Passkeys only. Email everyone a sign-in link first."><span class="kbd">2</span>Passkeys only</button></div>
+        <form class="compose" id="compose"><textarea placeholder="Write an answer…" aria-label="Answer"></textarea>
+          <div class="cf"><span class="meta">Delivered after the agent's current tool call</span><button class="btn btn-primary" type="submit">Send <span class="kbd">⌘↵</span></button></div></form>
+        <div id="sent"></div>
+      </div>
+    </div></div>
+    ${bar('<b>Claude Code</b> · ORB-12 · waiting 4m', `<button class="btn btn-ghost hm" data-a="snooze">Snooze <span class="kbd">S</span></button><button class="btn btn-ghost" data-a="archive">Archive <span class="kbd">E</span></button><span class="sep"></span><button class="btn btn-primary" data-a="reply">Reply <span class="kbd">R</span></button>`)}`;
+  else if (it.k === 'q') html = `
+    <div class="d-scroll"><div class="d-in">${back}
+      <div class="d-kind"><span data-st="waiting"></span><span class="eyebrow">· Question</span></div>
+      <h2 class="d-title">${it.tt}</h2>
+      <div class="d-meta"><span class="who"><span class="avatar agent">CX</span>Codex</span><span class="mono">lumen-api @ feat/export-limits</span><span>Step 2 of 5</span><a href="run.html">Open run ${I('right')}</a></div>
+      <p class="quote">The export endpoint needs a limit for free accounts. 60 requests a minute matches the docs; 120 matches what the dashboard uses today. Which one should ship?</p>
+      <div class="d-sec"><h3>Your answer</h3>
+        <div class="opts"><button class="chip" data-fill="60 a minute, match the docs."><span class="kbd">1</span>60 a minute</button><button class="chip" data-fill="120 a minute, and update the docs."><span class="kbd">2</span>120 a minute</button></div>
+        <form class="compose" id="compose"><textarea placeholder="Write an answer…" aria-label="Answer"></textarea>
+          <div class="cf"><span class="meta">Codex is still working; it reads this after its current call</span><button class="btn btn-primary" type="submit">Send <span class="kbd">⌘↵</span></button></div></form>
+        <div id="sent"></div>
+      </div>
+    </div></div>
+    ${bar('<b>Codex</b> · LUM-8 · asked 1h ago', `<button class="btn btn-ghost" data-a="archive">Archive <span class="kbd">E</span></button><span class="sep"></span><button class="btn btn-primary" data-a="reply">Reply <span class="kbd">R</span></button>`)}`;
+  else if (it.k === 'r') {
+    const r1 = it.id === 'r1';
+    html = `
+    <div class="d-scroll"><div class="d-in">${back}
+      <div class="d-kind"><span data-st="waiting" data-label="Needs your OK"></span><span class="eyebrow">· Memory rule</span></div>
+      <h2 class="d-title">${r1 ? 'Keep this rule for Lumen?' : 'Keep this rule for Orbit?'}</h2>
+      <div class="d-meta"><span class="who"><span class="avatar agent">${r1?'CX':'CC'}</span>Suggested by ${r1?'Codex':'Claude Code'}</span><span>${r1?'from the LUM-8 run':'from the ORB-11 run'}</span><span>${it.tm} ago</span></div>
+      <div class="rulebox">${r1 ? 'Before any migration in <code>lumen-api</code>, run <code>pnpm db:check</code> and stop if it fails.' : 'Use the shared <code>Button</code> from <code>ui/</code> on every new screen. Don\'t write one-off buttons.'}</div>
+      <div class="d-sec"><h3>Why the agent suggested it</h3><p style="margin:0;font-size:13.5px;color:var(--ink-2);line-height:21px">${r1 ? 'Two migrations failed in CI this week. Both would have been caught by <code>db:check</code>, which the agent found in the repo scripts.' : 'Claude Code found four hand-made buttons while fixing ORB-11 and replaced them.'}</p></div>
+      <div class="d-sec"><h3>Who reads it</h3><div class="scope"><span class="tag">Project: ${r1?'Lumen':'Orbit'}</span><span class="tag">Every agent</span><span class="tag">From their next call</span></div></div>
+    </div></div>
+    ${bar(`<b>Rule</b> · ${r1?'Lumen':'Orbit'} memory`, `<button class="btn btn-ghost hm" data-a="edit">Edit</button><button class="btn btn-ghost" data-a="archive">Archive <span class="kbd">E</span></button><span class="sep"></span><button class="btn btn-primary" data-a="keep" data-primary>Keep rule <span class="kbd">A</span></button>`)}`;
+  } else if (it.id === 'c1') html = `
+    <div class="d-scroll"><div class="d-in">${back}
+      <div class="d-kind"><span data-st="expired"></span><span class="eyebrow">· Claim</span></div>
+      <h2 class="d-title">Cursor's claim on HOM-4 ran out</h2>
+      <div class="d-meta"><span class="who"><span class="avatar agent">CU</span>Cursor</span><span class="mono">hub-web @ fix/chart-tz</span><span>Fix the energy chart time zone</span></div>
+      <div class="d-sec"><h3>What happened</h3><ul class="tl">
+        <li><span class="tt">12:31</span><span class="pt"></span><span>Claimed HOM-4 with a 30 min lease</span></li>
+        <li><span class="tt">13:10</span><span class="pt"></span><span>Last call: saved checkpoint 3</span></li>
+        <li class="red"><span class="tt">13:40</span><span class="pt"></span><span>Quiet for 30 min, lease expired. The task is free again.</span></li>
+      </ul></div>
+      <div class="d-sec"><h3>Pick up from</h3><div class="cp">${I('bookmark')}<span><b>Step 3 of 5</b> · Test for the DST edge case written</span><span class="meta mono">+42 −3</span></div></div>
+      <div class="d-sec"><h3>Give it to</h3><div class="pick">
+        <label><input type="radio" name="to" checked><span class="avatar agent">CC</span><span>Claude Code <span class="i3">· free in hub-web</span></span><span class="meta">resumes at step 3</span></label>
+        <label><input type="radio" name="to"><span class="avatar agent">CU</span><span>Cursor <span class="i3">· try again</span></span><span class="meta">resumes at step 3</span></label>
+        <label><input type="radio" name="to"><span class="avatar">S</span><span>Me</span><span class="meta">moves to My tasks</span></label>
+      </div></div>
+    </div></div>
+    ${bar('<b>HOM-4</b> · expired 13:40', `<button class="btn btn-ghost" data-a="archive">Archive <span class="kbd">E</span></button><span class="sep"></span><button class="btn btn-primary" data-a="reassign" data-primary>Reassign <span class="kbd">↵</span></button>`)}`;
+  else html = `
+    <div class="d-scroll"><div class="d-in">${back}
+      <div class="d-kind"><span data-st="paused" data-label="Handed off"></span><span class="eyebrow">· Claim</span></div>
+      <h2 class="d-title">Claude Code handed ORB-9 to you</h2>
+      <div class="d-meta"><span class="who"><span class="avatar agent">CC</span>Claude Code</span><span class="mono">orbit-app @ refactor/api-client</span><span>Step 6 of 8</span></div>
+      <p class="quote">The client is split for users and billing. The last step needs a product call: should the shared module be called <code>core</code> or <code>shared</code>? I stopped here so I don't rename it twice.</p>
+      <div class="d-sec"><h3>Last checkpoint</h3><div class="cp">${I('bookmark')}<span><b>Step 6 of 8</b> · Users and billing clients split, tests pass</span><span class="meta mono">+318 −290</span></div></div>
+    </div></div>
+    ${bar('<b>ORB-9</b> · handed off 3h ago', `<button class="btn btn-ghost" data-a="archive">Archive <span class="kbd">E</span></button><button class="btn btn-secondary hm" data-a="handback">Hand back</button><span class="sep"></span><button class="btn btn-primary" data-a="take" data-primary>Take it <span class="kbd">↵</span></button>`)}`;
+  d.innerHTML = html;
+  Jade.renderStates(d);
+  wire(d, it);
+}
+function wire(d, it) {
+  const form = d.querySelector('#compose');
+  if (form) {
+    const ta = form.querySelector('textarea');
+    d.querySelectorAll('[data-fill]').forEach(b => b.onclick = () => { ta.value = b.dataset.fill; ta.focus(); });
+    const send = (e) => {
+      e && e.preventDefault();
+      const v = ta.value.trim(); if (!v) { ta.focus(); return; }
+      form.style.display = 'none'; d.querySelector('.opts').style.display = 'none';
+      const s = d.querySelector('#sent');
+      s.innerHTML = `<div class="rulebox" style="margin-top:0;font-size:14px">${v.replace(/</g,'&lt;')}</div><div class="sentline">${I('check')}Sent 14:02 <span class="arrow">→</span> <span id="readby" class="i3">waiting for the agent's next call…</span></div>`;
+      setTimeout(() => { const r = document.getElementById('readby'); if (r) { r.className = ''; r.textContent = 'read by agent 14:02'; } }, 1400);
+      it.unread = false;
+    };
+    form.addEventListener('submit', send);
+    ta.addEventListener('keydown', (e) => { if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) send(e); if (e.key === 'Escape') ta.blur(); });
+  }
+  d.querySelectorAll('[data-a]').forEach(b => b.onclick = () => act(b.dataset.a));
+}
+function act(a) {
+  if (a === 'archive') archive();
+  else if (a === 'reply') { openDetail(); document.querySelector('#detail textarea')?.focus(); }
+  else if (a === 'keep') done('Rule kept. Agents read it from their next call.');
+  else if (a === 'reassign') done('HOM-4 given to Claude Code. It resumes from step 3.');
+  else if (a === 'take') done('ORB-9 is yours. It moved to My tasks.');
+  else if (a === 'handback') done('Handed back to Claude Code');
+  else Jade.toast(a === 'snooze' ? 'Snoozed until 16:00' : 'Edit the rule text inline (not mocked)');
+}
+function renderEmpty() {
+  document.getElementById('detail').innerHTML = `<div class="empty"><div><img class="art" src="art/handoff-tight.png" alt=""><p>Nothing needs you</p><span>When an agent asks, hands off, or suggests a rule, it lands here.</span></div></div>`;
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+  renderList();
+  document.querySelectorAll('#tabs .tab').forEach(t => t.onclick = () => {
+    document.querySelectorAll('#tabs .tab').forEach(x => x.setAttribute('aria-selected', x === t));
+    if (t.dataset.f === 't') { Jade.toast('Triage: unsorted tasks (not mocked)'); }
+    filter = t.dataset.f === 't' ? 'all' : t.dataset.f; sel = 0; renderList();
+  });
+  document.addEventListener('keydown', (e) => {
+    if (Jade.overlayOpen() || e.altKey) return;
+    if (Jade.typingIn(e)) { if (e.key === 'Escape') e.target.blur(); return; }
+    if (e.metaKey || e.ctrlKey) return;
+    const it = view()[sel];
+    if (e.key === 'j' || e.key === 'ArrowDown') { select(sel + 1); e.preventDefault(); }
+    else if (e.key === 'k' || e.key === 'ArrowUp') { select(sel - 1); e.preventDefault(); }
+    else if (e.key === 'Enter') { e.preventDefault(); if (document.activeElement?.dataset?.primary !== undefined) return document.activeElement.click(); openDetail(); }
+    else if (e.key === 'e') archive();
+    else if (e.key === 'a' && it && it.k === 'r') act('keep');
+    else if (e.key === 'r' && it && it.k === 'q') { e.preventDefault(); act('reply'); }
+    else if ((e.key === '1' || e.key === '2') && it && it.k === 'q') { const c = document.querySelectorAll('#detail [data-fill]')[+e.key - 1]; c && c.click(); e.preventDefault(); }
+    else if (e.key === 'Escape') document.getElementById('split').classList.remove('open');
+  });
+});
+</script>
+</body>
+</html>

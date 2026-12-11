@@ -1,0 +1,20 @@
+/* A list-and-detail screen's detail (mockups/inbox.html): 28/40 padding, max 680 wide, a 52 px action bar. */
+.detail{display:flex;flex-direction:column;min-height:0;min-width:0;height:100%}
+.scroll{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;padding:28px 40px 40px;animation:arrive 180ms var(--ease) backwards}
+@keyframes arrive{from{opacity:0;transform:translateY(4px)}}
+.inner{max-width:680px}
+.back{display:none}
+.bar{display:flex;align-items:center;gap:6px;height:52px;padding:0 12px 0 40px;border-top:1px solid var(--line-soft);background:var(--surface);flex:none}
+.barLeft{flex:1;min-width:0;font-size:13px;color:var(--ink-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.barLeft b{color:var(--ink-1);font-weight:500}
+.sep{width:1px;height:16px;background:var(--line);margin:0 4px;flex:none}
+
+@media (max-width:760px){
+  .scroll{padding:6px 18px 24px}
+  .back{display:flex;align-items:center;gap:4px;height:44px;margin:0 -6px 6px;padding:0 6px;font-size:15px;color:var(--ink-2);border-radius:var(--r-ctl)}
+  .bar{padding:8px 12px calc(8px + env(safe-area-inset-bottom));height:auto;gap:8px}
+  .barLeft,.sep{display:none}
+  .bar :global(.btn){height:40px;flex:1;justify-content:center;font-size:14px}
+  .bar :global(.btn .kbd),.bar [data-hm]{display:none}
+}
+@media (prefers-reduced-motion:reduce){.scroll{animation:none}}

@@ -1,0 +1,3 @@
+-- Webhooks (Task 28): hooks may subscribe to memory.created, memory.updated and memory.status_changed.
+ALTER TABLE "webhooks" DROP CONSTRAINT "webhooks_events_ck";--> statement-breakpoint
+ALTER TABLE "webhooks" ADD CONSTRAINT "webhooks_events_ck" CHECK (cardinality("webhooks"."events") > 0 and "webhooks"."events" <@ array['task.created','task.updated','task.completed','task.deleted','task.assigned_to_agent','task.note_added','memory.created','memory.updated','memory.status_changed']::text[]);

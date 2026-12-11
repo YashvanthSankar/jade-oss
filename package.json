@@ -1,0 +1,33 @@
+{
+  "name": "jade",
+  "private": true,
+  "license": "FSL-1.1-ALv2",
+  "type": "module",
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "test": "vitest run --passWithNoTests",
+    "test:pg": "bash scripts/test-pg.sh",
+    "typecheck": "tsc -p tsconfig.json && npm run typecheck --workspaces --if-present",
+    "lint": "eslint .",
+    "dev": "bash scripts/dev.sh",
+    "dev:stop": "bash scripts/dev-pg.sh stop",
+    "e2e": "playwright test -c apps/web/playwright.config.ts",
+    "smoke": "playwright test -c apps/web/playwright.smoke.config.ts"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.39.5",
+    "@playwright/test": "^1.65.2",
+    "@types/node": "^24",
+    "eslint": "^9.39.5",
+    "postgres": "^4.2.0",
+    "typescript": "^5",
+    "typescript-eslint": "^8.75.0",
+    "vitest": "^4"
+  }
+}

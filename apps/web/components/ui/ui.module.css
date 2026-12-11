@@ -1,0 +1,88 @@
+/* Shared primitives of the redesign (mockups/jade.css "state glyphs"). */
+.st{display:inline-flex;align-items:center;gap:7px;font-size:13px;font-weight:500;white-space:nowrap;line-height:1}
+.st svg{flex:none}
+.st_working{color:var(--jade-text)}
+.st_quiet{color:var(--ink-3)}
+.st_looping{color:var(--amber)}
+.st_waiting_on_you{color:var(--amber)}
+.st_paused{color:var(--ink-3)}
+.st_expired{color:var(--red)}
+.st_ended{color:var(--ink-3)}
+
+/* ---------- the lease ring (mockups/jade.css "lease rings") ---------- */
+.ring{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;color:var(--ink-2);white-space:nowrap;line-height:1}
+.ring svg{transform:rotate(-90deg);flex:none}
+.trk{fill:none;stroke:var(--line)}
+/* Between ticks the arc glides linearly for exactly one tick (--ring-step), so it never jumps. */
+.arc{fill:none;stroke:var(--jade);stroke-linecap:round;transition:stroke-dasharray var(--ring-step,1s) linear,stroke var(--t-fast) var(--ease)}
+.arc.refill{transition:stroke-dasharray 420ms var(--ease),stroke var(--t-fast) var(--ease)}
+.ring[data-tone="warn"] .arc{stroke:var(--amber)}
+.ring[data-tone="off"] .arc{stroke:var(--ink-4)}
+.ringLabel{font-variant-numeric:tabular-nums;min-width:2.2em}
+.ringBig{position:relative;display:inline-grid;place-items:center}
+.ringBig .ringLabel{position:absolute;inset:0;display:grid;place-items:center;font-size:11.5px;font-weight:550;color:var(--ink-2);min-width:0}
+
+/* ---------- menus (mockups/jade.css "menus + dialogs") ---------- */
+.pop{position:relative;display:inline-flex}
+.menu{position:absolute;top:calc(100% + 6px);right:0;z-index:40;min-width:232px;max-width:min(320px,calc(100vw - 24px));padding:4px;border-radius:var(--r-card);background:var(--raised);box-shadow:var(--shadow),0 0 0 1px var(--line);
+  transform-origin:top right;animation:menuIn var(--t-menu) var(--ease)}
+.menu.left{right:auto;left:0;transform-origin:top left}
+.menu.up{top:auto;bottom:calc(100% + 6px);transform-origin:bottom right;animation-name:menuUp}
+@keyframes menuIn{from{opacity:0;transform:translateY(-3px) scale(.985)}}
+@keyframes menuUp{from{opacity:0;transform:translateY(3px) scale(.985)}}
+.mi{display:flex;align-items:center;gap:10px;width:100%;height:32px;padding:0 10px;border-radius:var(--r-ctl);font-size:13px;color:var(--ink-1);text-align:left;white-space:nowrap}
+.mi > svg{color:var(--ink-3)}
+.mi:hover,.mi:focus-visible{background:var(--select);outline:none}
+.mi:disabled{color:var(--ink-3);cursor:default;background:none}
+.mi .r{margin-left:auto;padding-left:12px;font-size:12px;color:var(--ink-3)}
+.mi.danger,.mi.danger > svg{color:var(--red)}
+.mh{padding:8px 10px 4px;font-size:12px;color:var(--ink-3)}
+.sep{border:0;border-top:1px solid var(--line-soft);margin:4px -4px}
+
+/* ---------- dialogs ---------- */
+.scrim{position:fixed;inset:0;z-index:85;display:grid;place-items:center;padding:12px;background:var(--scrim);animation:fadeIn var(--t-menu) var(--ease)}
+@keyframes fadeIn{from{opacity:0}}
+.dlg{width:min(460px,100%);border-radius:var(--r-overlay);background:var(--raised);box-shadow:var(--shadow),0 0 0 1px var(--line);animation:dlgIn 180ms cubic-bezier(.2,.8,.2,1)}
+@keyframes dlgIn{from{opacity:0;transform:translateY(6px) scale(.985)}}
+.dlg h3{padding:18px 20px 4px;font-size:15px;font-weight:600;letter-spacing:-.005em}
+.dlgBody{padding:4px 20px 16px;font-size:13.5px;line-height:21px;color:var(--ink-2)}
+.dlgFoot{display:flex;justify-content:flex-end;gap:8px;padding:12px 16px;border-top:1px solid var(--line-soft)}
+.dangerBtn{background:var(--red);color:#fff;box-shadow:none}
+.dangerBtn:hover{background:color-mix(in oklab,var(--red) 88%,var(--ink-1));box-shadow:none}
+:global(:root[data-theme="dark"]) .dangerBtn{color:#16130f}
+
+/* ---------- illustrations (normalised to a white ground; dark inverts them and keeps the jade) ---------- */
+.art{display:block;mix-blend-mode:multiply;user-select:none;-webkit-user-drag:none;pointer-events:none}
+:global(:root[data-theme="dark"]) .art{filter:invert(1) hue-rotate(180deg) saturate(1.1);mix-blend-mode:screen}
+.art.fadein{animation:artIn 320ms var(--ease) backwards}
+@keyframes artIn{from{opacity:0;transform:translateY(4px)}}
+
+/* ---------- empty states: one drawing, one line, one sentence, one action ---------- */
+.empty{display:grid;justify-items:center;text-align:center;padding:40px 20px 56px}
+.empty .art{width:220px;height:165px;object-fit:cover}
+.emptyTitle{margin-top:14px;font:400 20px/26px var(--font-display);letter-spacing:-.005em;color:var(--ink-1)}
+.emptyText{margin-top:4px;max-width:44ch;font-size:13.5px;line-height:20px;color:var(--ink-3)}
+.emptyAct{margin-top:16px;display:flex;gap:8px;justify-content:center}
+
+/* ---------- skeletons: the layout's own shapes, a slow opacity breath (no shimmer) ---------- */
+.sk{display:block;border-radius:4px;background:var(--select);animation:skel 1.6s ease-in-out infinite}
+@keyframes skel{50%{opacity:.45}}
+
+/* ---------- small things ---------- */
+.agentAv{width:20px;height:20px;border-radius:5px;display:inline-grid;place-items:center;flex:none;font:500 9.5px/1 var(--mono);color:var(--ink-2);background:var(--line-soft);box-shadow:inset 0 0 0 1px var(--line)}
+.savedTick{display:inline-flex;align-items:center;gap:4px;font-size:12px;color:var(--jade-text);animation:fadeIn var(--t-menu) var(--ease)}
+
+@media (prefers-reduced-motion:reduce){
+  .arc,.arc.refill{transition:none}
+  .menu,.dlg,.scrim,.art.fadein,.sk{animation:none}
+}
+.moreBtn{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:var(--r-ctl);color:var(--ink-3);flex:none;
+  transition:background-color var(--t-fast) var(--ease),color var(--t-fast) var(--ease),transform var(--t-fast) var(--ease)}
+.moreBtn:hover,.moreBtn[aria-expanded="true"]{background:var(--hover);color:var(--ink-1)}
+.moreBtn:active{transform:scale(.94);transition-duration:60ms}
+.chip{display:inline-flex;align-items:center;gap:6px;height:26px;padding:0 7px 0 9px;border-radius:var(--r-ctl);font-size:12.5px;font-weight:500;color:var(--ink-2);background:var(--raised);box-shadow:inset 0 0 0 1px var(--line);white-space:nowrap;
+  transition:box-shadow var(--t-fast) var(--ease),color var(--t-fast) var(--ease),transform var(--t-fast) var(--ease)}
+.chip:hover,.chip[aria-expanded="true"]{color:var(--ink-1);box-shadow:inset 0 0 0 1px var(--control-strong)}
+.chip:active{transform:scale(.97);transition-duration:60ms}
+.chip svg{color:var(--ink-3)}
+.chipOn{color:var(--ink-1)}

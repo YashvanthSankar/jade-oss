@@ -1,0 +1,123 @@
+/* Ask Jade (⌘J): the sheet and the conversation (redesign, mockups/jade.css "⌘J Ask sheet").
+   From 1024 px a right-side sheet, inset 8 px, 420 wide; the page stays live beside it (no scrim), so a ref in a
+   receipt can be checked on the screen behind. Below 1024 a bottom sheet at 86vh over a scrim; a swipe down on its
+   header puts it away. Open and close: translate 24 px + opacity, 200 ms ease-out; transform and opacity only. */
+.sheet{position:fixed;z-index:60;top:8px;right:8px;bottom:8px;width:420px;max-width:calc(100vw - 16px);display:flex;flex-direction:column;
+  background:var(--raised);border-radius:var(--r-overlay);box-shadow:var(--shadow),0 0 0 1px var(--line);
+  opacity:0;transform:translate3d(24px,0,0);visibility:hidden;pointer-events:none;contain:layout paint}
+.sheet.open{opacity:1;transform:none;visibility:visible;pointer-events:auto}
+/* Only while opening or closing (useSheetMoving), so crossing the breakpoint never animates. */
+.sheet.moving{transition:transform var(--t-panel) var(--ease),opacity var(--t-panel) var(--ease),visibility 0s linear var(--t-panel);will-change:transform,opacity}
+.sheet.open.moving{transition:transform var(--t-panel) var(--ease),opacity var(--t-panel) var(--ease),visibility 0s}
+.scrim{display:none}
+
+.head{position:relative;display:flex;align-items:center;gap:8px;height:52px;padding:0 8px 0 16px;border-bottom:1px solid var(--line-soft);flex:none}
+.head h2{font-size:14px;font-weight:550;letter-spacing:-.005em;color:var(--ink-1)}
+.model{margin-left:auto;font-size:12px;color:var(--ink-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.clear{font-size:12px;color:var(--ink-3);height:26px;padding:0 8px;border-radius:var(--r-ctl);flex:none;transition:background-color var(--t-fast) var(--ease),color var(--t-fast) var(--ease)}
+.clear:hover{color:var(--ink-1);background:var(--hover)}
+.clear.armed{color:var(--red)}
+.x{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:var(--r-ctl);color:var(--ink-3);flex:none;transition:background-color var(--t-fast) var(--ease),color var(--t-fast) var(--ease)}
+.x:hover{background:var(--hover);color:var(--ink-1)}
+.x :global(.kbd){display:none}
+
+.msgs{flex:1;min-height:0;overflow:auto;padding:16px;display:flex;flex-direction:column;gap:18px;overscroll-behavior:contain;overflow-anchor:none}
+/* Short conversations sit just under the brief; the composer stays at the bottom. */
+.note{color:var(--ink-2);font-size:13px;line-height:20px}
+
+/* The morning brief (Today at a glance): a quiet card with a mono eyebrow. */
+.brief{padding:12px 14px;border-radius:var(--r-card);background:var(--surface);box-shadow:inset 0 0 0 1px var(--line-soft);font-size:13px;line-height:20px;color:var(--ink-2)}
+.brief p{margin-top:2px}
+.stamp{display:block;margin-bottom:6px}
+.glance{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;margin-top:10px;font-size:13px;line-height:19px}
+.glance dt{color:var(--ink-3)}
+.glance dd{color:var(--ink-1);min-width:0}
+.glance dd :global(.mono){color:var(--ink-2);font-size:12px}
+.link{color:var(--ink-1);font-weight:500;text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:3px;transition:text-decoration-color var(--t-fast) var(--ease)}
+.link:hover{text-decoration-color:var(--ink-3)}
+
+/* Messages: yours on a quiet tint, Jade's as plain text. A new one rises 4 px as it arrives. */
+.u{align-self:flex-end;margin-left:48px;padding:9px 12px;border-radius:var(--r-card);background:var(--select);color:var(--ink-1);font-size:13.5px;line-height:21px;max-width:calc(100% - 48px);white-space:pre-wrap;overflow-wrap:anywhere;animation:msgIn var(--t-menu) var(--ease)}
+.a{color:var(--ink-1);font-size:13.5px;line-height:21px;max-width:100%;overflow-wrap:anywhere}
+.a p + p,.a p + ul,.a ul + p{margin-top:8px}
+.a ul{padding-left:18px}
+.a li + li{margin-top:2px}
+.a b{font-weight:550}
+.a :global(.mono){font-size:12.5px;color:var(--ink-2)}
+@keyframes msgIn{from{opacity:0;transform:translateY(4px)}}
+
+/* Receipts: every change the AI makes, with Undo. */
+.receipt{margin-top:10px;padding:10px 12px;border-radius:var(--r-card);background:var(--raised);box-shadow:inset 0 0 0 1px var(--line);display:grid;grid-template-columns:16px 1fr auto;gap:10px;align-items:start;font-size:13px;line-height:19px;transition:opacity var(--t-panel) var(--ease)}
+.receipt + .receipt{margin-top:8px}
+.arrive{animation:cardup var(--t-panel) var(--ease)}
+@keyframes cardup{from{opacity:0;transform:translateY(6px)}}
+.ok{color:var(--jade);margin-top:2px}
+.receipt b{font-weight:550}
+.refs{color:var(--ink-3);margin-top:3px;font-family:var(--mono);font-size:11.5px;line-height:17px;overflow-wrap:anywhere}
+.refs button{font:inherit;color:inherit;padding:0;border-radius:3px}
+.refs button:hover{color:var(--ink-1);text-decoration:underline;text-underline-offset:3px}
+.undo{display:inline-flex;align-items:center;gap:5px;height:24px;margin:-3px -4px 0 0;padding:0 6px;border-radius:var(--r-ctl);color:var(--ink-2);font-weight:500;font-size:12.5px;transition:background-color var(--t-fast) var(--ease),color var(--t-fast) var(--ease)}
+.undo:hover:not(:disabled){color:var(--ink-1);background:var(--hover)}
+.undo:disabled{color:var(--ink-3)}
+.undone .ok{color:var(--ink-3)}
+.receipt.undone{opacity:.55}
+.undone b{text-decoration:line-through;text-decoration-color:var(--ink-4)}
+.line{grid-column:2 / -1;font-size:12.5px;line-height:18px;color:var(--ink-2);display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px}
+.line.err{color:var(--red)}
+.mini{height:26px;padding:0 9px;border-radius:var(--r-ctl);background:var(--raised);box-shadow:inset 0 0 0 1px var(--line);color:var(--ink-1);font-size:12.5px;font-weight:500;transition:background-color var(--t-fast) var(--ease)}
+.mini:hover:not(:disabled){box-shadow:inset 0 0 0 1px var(--control-strong)}
+.mini.dark{background:var(--ink-1);box-shadow:none;color:var(--on-ink)}
+.mini.dark:hover:not(:disabled){background:color-mix(in oklab,var(--ink-1) 86%,var(--surface))}
+.mini:disabled{opacity:.45}
+
+/* The Confirm / Cancel card for deletes, big undos and bulk changes. */
+.confirm{margin-top:10px;padding:10px 12px;border-radius:var(--r-card);background:var(--raised);box-shadow:inset 0 0 0 1px var(--line);display:grid;grid-template-columns:16px 1fr;gap:10px;align-items:start;font-size:13px;line-height:19px}
+.confirm .q{color:var(--amber);margin-top:2px}
+.confirm b{font-weight:550}
+.confirm .acts{display:flex;gap:6px;margin-top:8px}
+.confirm.settled .q{color:var(--ink-3)}
+.state{color:var(--ink-2);font-size:12.5px;margin-top:3px}
+.state.err{color:var(--red)}
+
+/* Jade is typing / working: three dots, opacity only. */
+.typing{display:flex;gap:4px;padding:6px 0}
+.typing i{width:5px;height:5px;border-radius:50%;background:var(--ink-3);animation:bob 1s infinite}
+.typing i:nth-child(2){animation-delay:.15s}
+.typing i:nth-child(3){animation-delay:.3s}
+@keyframes bob{0%,60%,100%{opacity:.3;transform:none}30%{opacity:1;transform:translateY(-2px)}}
+.working{display:flex;align-items:center;gap:8px;color:var(--ink-2);font-size:13px;margin-top:6px}
+.working .typing{padding:0}
+
+.problem{display:flex;gap:8px;align-items:flex-start;color:var(--ink-1);font-size:13px;line-height:19px;border-top:1px solid var(--line-soft);padding-top:12px}
+.problem svg{color:var(--red);margin-top:2px}
+
+/* Footer: suggestions, the composer, and what the AI uses. */
+.foot{padding:10px 12px 12px;border-top:1px solid var(--line-soft);flex:none}
+.sugs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}
+.sugs button{display:inline-flex;align-items:center;height:26px;padding:0 9px;border-radius:var(--r-ctl);font-size:12.5px;font-weight:500;color:var(--ink-2);background:var(--raised);box-shadow:inset 0 0 0 1px var(--line);transition:color var(--t-fast) var(--ease),transform var(--t-fast) var(--ease)}
+.sugs button:hover{color:var(--ink-1);box-shadow:inset 0 0 0 1px var(--control-strong)}
+.sugs button:active{transform:scale(.97);transition-duration:60ms}
+.compose{display:flex;align-items:flex-end;gap:8px;padding:8px 8px 8px 12px;border-radius:var(--r-card);background:var(--surface);box-shadow:inset 0 0 0 1px var(--line)}
+.compose:focus-within{box-shadow:inset 0 0 0 1px var(--jade),0 0 0 3px var(--jade-tint)}
+.compose textarea{flex:1;min-width:0;border:0;outline:0;background:transparent;resize:none;font-size:13.5px;line-height:20px;min-height:40px;max-height:160px;field-sizing:content;padding:0}
+.compose textarea::placeholder{color:var(--ink-3)}
+.compose textarea:disabled{cursor:not-allowed}
+.send{width:28px;height:28px;border-radius:var(--r-ctl);display:grid;place-items:center;background:var(--ink-1);color:var(--on-ink);flex:none;transition:opacity var(--t-fast) var(--ease),transform var(--t-fast) var(--ease)}
+.send:active:not(:disabled){transform:scale(.92);transition-duration:60ms}
+.send:disabled{opacity:.3}
+.key{display:flex;align-items:center;gap:6px;margin-top:8px;font-size:12px;color:var(--ink-3)}
+.key :global(.kbd){margin-left:auto}
+
+@media (max-width:1023px){
+  .sheet{top:auto;left:0;right:0;bottom:0;width:auto;max-width:none;height:86vh;height:86dvh;border-radius:16px 16px 0 0;transform:translate3d(0,24px,0);padding-bottom:env(safe-area-inset-bottom)}
+  /* The swipe-to-dismiss handle: the header, with a grabber. */
+  .head{touch-action:none;height:56px;padding-top:6px}
+  .head::before{content:"";position:absolute;top:6px;left:50%;width:36px;height:4px;margin-left:-18px;border-radius:2px;background:var(--line)}
+  .compose textarea{font-size:16px} /* no zoom-on-focus on iPhone */
+  .scrim{display:block;position:fixed;inset:0;z-index:55;background:var(--scrim);opacity:0;pointer-events:none;transition:opacity var(--t-panel) var(--ease)}
+  .scrim.open{opacity:1;pointer-events:auto}
+  .key :global(.kbd){display:none}
+}
+@media (min-width:1024px){
+  .x :global(.kbd){display:inline-flex;margin-left:0}
+}

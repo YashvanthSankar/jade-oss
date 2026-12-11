@@ -1,0 +1,222 @@
+# Jade on one host: Caddy (TLS, the only published ports) in front of web, api and worker, with Postgres 17.
+# Run it through infra/deploy.sh, or on the server with the same flags deploy.sh uses:
+#   IMAGE_TAG=<git sha> docker compose -p jade --env-file /opt/jade/.env -f /opt/jade/src/infra/docker-compose.yml <cmd>
+# Every secret and hostname comes from /opt/jade/.env (made on the server by infra/server-deploy.sh, mode 600).
+# Sized for a small box (4 vCPU / 8 GB) that may also run other things; only ports 80 and 443 are used.
+# A server installed before the rename to Jade moves to these names once with infra/migrate-to-jade.sh.
+name: jade
+
+x-logging: &logging
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "5"
+
+x-node-health: &node-health
+  interval: 10s
+  timeout: 5s
+  retries: 6
+  start_period: 30s
+
+services:
+  caddy:
+    image: caddy:2
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp" # HTTP/3
+    environment:
+      JADE_HOST: ${JADE_HOST:?set JADE_HOST in /opt/jade/.env}
+    volumes:
+      # A directory, not the single file: rsync replaces the Caddyfile by rename (a new inode), which a file bind
+      # mount would never see. server-deploy.sh runs `caddy reload` after `up -d`.
+      - ./caddy:/etc/caddy:ro
+      - caddy_data:/data # certificates and ACME account: keep it
+      - caddy_config:/config
+      # Other static sites on this server (optional): each folder in /opt/jade/sites has its
+      # files and a <name>.caddy site block, imported by the Caddyfile. Read-only; Jade's own routes are unaffected.
+      - ../../sites:/srv/sites:ro
+    depends_on:
+      web:
+        condition: service_healthy
+      api:
+        condition: service_healthy
+    networks: [jade]
+    mem_limit: 256m
+    cpus: 1.0
+    logging: *logging
+
+  web:
+    image: jade-web:${IMAGE_TAG:?IMAGE_TAG (the git sha) must be set}
+    build:
+      context: ..
+      dockerfile: infra/web.Dockerfile
+      # The public page's OG/Twitter image URLs are absolute and baked in at build (Ruling 48/49).
+      # JADE_HOST comes from /opt/jade/.env (dc passes --env-file).
+      args:
+        SITE_ORIGIN: https://${JADE_HOST:?JADE_HOST must be set in .env}
+        # Hosted mode (Task 26) is baked into the landing page at build: "Start free" instead of Request access.
+        JADE_HOSTED: ${JADE_HOSTED:-}
+        # The operator's details on the legal pages (placeholders when unset).
+        JADE_LEGAL_NAME: ${JADE_LEGAL_NAME:-}
+        JADE_LEGAL_EMAIL: ${JADE_LEGAL_EMAIL:-}
+        JADE_LEGAL_CITY: ${JADE_LEGAL_CITY:-}
+        JADE_LEGAL_COUNTRY: ${JADE_LEGAL_COUNTRY:-}
+        JADE_LEGAL_UPDATED: ${JADE_LEGAL_UPDATED:-}
+    restart: unless-stopped
+    environment:
+      NODE_ENV: production
+      HOSTNAME: 0.0.0.0
+      PORT: "3000"
+      # Unused by the production build (Caddy routes /api; next.config's rewrite is dev-only); kept for parity.
+      API_ORIGIN: ${API_ORIGIN:-http://api:3001}
+      NODE_OPTIONS: --max-old-space-size=512
+    healthcheck:
+      <<: *node-health
+      # Any answer below 500 means Next is serving (the sign-in page may redirect).
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/login',{redirect:'manual'}).then(r=>process.exit(r.status<500?0:1),()=>process.exit(1))"]
+    networks: [jade]
+    mem_limit: 768m
+    cpus: 1.5
+    logging: *logging
+
+  api:
+    image: jade-api:${IMAGE_TAG:?IMAGE_TAG (the git sha) must be set}
+    build:
+      context: ..
+      dockerfile: infra/api.Dockerfile
+    restart: unless-stopped
+    # No ports: only Caddy (on this network) reaches it, so the X-Forwarded-For it trusts can only come from Caddy.
+    environment:
+      NODE_ENV: production
+      PORT: "3001"
+      # The deployed build, shown by /healthz and the public /status page (Task 28): the image tag (git sha).
+      JADE_BUILD: ${IMAGE_TAG:?}
+      DATABASE_URL: ${DATABASE_URL:?}
+      WEB_ORIGIN: ${WEB_ORIGIN:?}
+      AGENT_KEY_PEPPER: ${AGENT_KEY_PEPPER:?}
+      JADE_MASTER_KEY: ${JADE_MASTER_KEY:?}
+      # The same key under its pre-rename name, so a rollback to an image from before Ruling 51 still starts.
+      STEWARD_MASTER_KEY: ${JADE_MASTER_KEY:?} # rebrand:keep-key
+      TRUSTED_PROXY_CIDRS: ${TRUSTED_PROXY_CIDRS:?}
+      # This server's own public address(es): Custom AI and webhook URLs may never point back here.
+      OUTBOUND_BLOCKED_CIDRS: ${OUTBOUND_BLOCKED_CIDRS:-}
+      # One-time code for first-run setup (Ruling 40); ignored once an owner exists.
+      SETUP_TOKEN: ${SETUP_TOKEN:-}
+      # Task 26: hosted sign-up, email (Resend) and Google sign-in. All optional; see infra/.env.example.
+      JADE_HOSTED: ${JADE_HOSTED:-}
+      RESEND_API_KEY: ${RESEND_API_KEY:-}
+      EMAIL_FROM: ${EMAIL_FROM:-}
+      GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
+      GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET:-}
+      # Task 27: Razorpay billing for the hosted service (all seven, or none). See infra/.env.example.
+      RAZORPAY_KEY_ID: ${RAZORPAY_KEY_ID:-}
+      RAZORPAY_KEY_SECRET: ${RAZORPAY_KEY_SECRET:-}
+      RAZORPAY_WEBHOOK_SECRET: ${RAZORPAY_WEBHOOK_SECRET:-}
+      RAZORPAY_PLAN_SOLO: ${RAZORPAY_PLAN_SOLO:-}
+      RAZORPAY_PLAN_TEAM: ${RAZORPAY_PLAN_TEAM:-}
+      RAZORPAY_PLAN_FOUNDER_SOLO: ${RAZORPAY_PLAN_FOUNDER_SOLO:-}
+      RAZORPAY_PLAN_FOUNDER_TEAM: ${RAZORPAY_PLAN_FOUNDER_TEAM:-}
+      RAZORPAY_PLAN_LEGACY_IDS: ${RAZORPAY_PLAN_LEGACY_IDS:-}
+      RAZORPAY_PLAN_TEST: ${RAZORPAY_PLAN_TEST:-}
+      BILLING_CONTACT: ${BILLING_CONTACT:-}
+      NODE_OPTIONS: --max-old-space-size=768
+    depends_on:
+      postgres:
+        condition: service_healthy
+    healthcheck:
+      <<: *node-health
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3001/healthz').then(r=>process.exit(r.ok?0:1),()=>process.exit(1))"]
+    # Open requests (a streaming chat reply) get 10 s to finish on stop (lifecycle.ts); Docker waits 20 s.
+    stop_grace_period: 20s
+    networks: [jade]
+    mem_limit: 1g
+    cpus: 2.0
+    logging: *logging
+
+  worker:
+    # Same image as the api, different command: the Trash purge and webhook deliveries (Ruling 43). It needs the
+    # database, and the master key to open the webhook signing secrets. Its webhook requests go through the same
+    # outbound guard as the api's (private and compose addresses refused, DNS pinned, no redirects).
+    image: jade-api:${IMAGE_TAG:?IMAGE_TAG (the git sha) must be set}
+    pull_policy: never
+    command: ["node", "dist/worker.js"]
+    restart: unless-stopped
+    environment:
+      NODE_ENV: production
+      DATABASE_URL: ${DATABASE_URL:?}
+      JADE_MASTER_KEY: ${JADE_MASTER_KEY:?}
+      STEWARD_MASTER_KEY: ${JADE_MASTER_KEY:?} # rebrand:keep-key (rollback to a pre-rename image)
+      OUTBOUND_BLOCKED_CIDRS: ${OUTBOUND_BLOCKED_CIDRS:-}
+      # Task 27: billing's clock (a failed payment past its grace, a cancelled plan at its period end: back to Free) and its
+      # hourly Razorpay upkeep (seat retries, missed webhooks).
+      JADE_HOSTED: ${JADE_HOSTED:-}
+      RAZORPAY_KEY_ID: ${RAZORPAY_KEY_ID:-}
+      RAZORPAY_KEY_SECRET: ${RAZORPAY_KEY_SECRET:-}
+      RAZORPAY_WEBHOOK_SECRET: ${RAZORPAY_WEBHOOK_SECRET:-}
+      RAZORPAY_PLAN_SOLO: ${RAZORPAY_PLAN_SOLO:-}
+      RAZORPAY_PLAN_TEAM: ${RAZORPAY_PLAN_TEAM:-}
+      RAZORPAY_PLAN_FOUNDER_SOLO: ${RAZORPAY_PLAN_FOUNDER_SOLO:-}
+      RAZORPAY_PLAN_FOUNDER_TEAM: ${RAZORPAY_PLAN_FOUNDER_TEAM:-}
+      RAZORPAY_PLAN_LEGACY_IDS: ${RAZORPAY_PLAN_LEGACY_IDS:-}
+      RAZORPAY_PLAN_TEST: ${RAZORPAY_PLAN_TEST:-}
+      BILLING_CONTACT: ${BILLING_CONTACT:-}
+      NODE_OPTIONS: --max-old-space-size=256
+    depends_on:
+      postgres:
+        condition: service_healthy
+    stop_grace_period: 20s
+    networks: [jade]
+    mem_limit: 384m
+    cpus: 0.5
+    logging: *logging
+
+  postgres:
+    image: postgres:17-bookworm
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: jade
+      POSTGRES_DB: jade
+      # Applied only when the volume is first created. Never regenerate /opt/jade/.env on a live volume.
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?}
+    command:
+      - postgres
+      - -c
+      - shared_buffers=512MB
+      - -c
+      - effective_cache_size=2GB
+      - -c
+      - work_mem=16MB
+      - -c
+      - maintenance_work_mem=128MB
+      - -c
+      - max_connections=60
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    shm_size: 256m
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U jade -d jade"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+      start_period: 10s
+    stop_grace_period: 30s
+    networks: [jade]
+    mem_limit: 2g
+    cpus: 2.0
+    logging: *logging
+
+networks:
+  # One network for everything. Not `internal: true`: Caddy needs the internet for certificates, the api for
+  # the AI providers, and the worker for webhooks. The fixed subnet is what TRUSTED_PROXY_CIDRS names in /opt/jade/.env.
+  jade:
+    driver: bridge
+    ipam:
+      config:
+        - subnet: ${JADE_SUBNET:-10.203.57.0/24}
+
+volumes:
+  pgdata:
+  caddy_data:
+  caddy_config:

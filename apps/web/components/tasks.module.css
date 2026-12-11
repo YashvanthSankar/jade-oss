@@ -1,0 +1,98 @@
+/* List views, quick-add, rows and the toast, from the approved prototype. */
+
+/* title row */
+.right{margin-left:auto;display:flex;gap:8px;align-items:center}
+.new :global(.kbd){margin-left:2px;background:transparent;color:inherit;opacity:.6;border-color:currentColor}
+
+/* quick add */
+.qa{margin-top:20px;border:1px solid var(--control);border-radius:var(--radius-card);background:var(--raised);transition:border-color .15s}
+.qa:focus-within{border-color:var(--control-strong)}
+.r1{display:flex;align-items:center;gap:10px;padding:0 12px;height:44px}
+.r1 > svg{color:var(--faint)}
+.qa input{flex:1;border:0;outline:0;background:transparent;font-size:14px;font-weight:500;min-width:0;text-overflow:ellipsis}
+.qa input::placeholder{color:var(--faint);font-weight:400}
+.chips{display:flex;gap:6px;flex-wrap:wrap;padding:0 12px 10px 38px}
+.chips:empty{display:none}
+.chip{display:inline-flex;align-items:center;gap:6px;height:24px;padding:0 8px;border-radius:4px;background:var(--pill-neutral-bg);color:var(--pill-neutral-ink);font-size:12px;font-weight:500;white-space:nowrap;animation:chipin var(--spring-ui-dur) var(--spring-ui),fadein .14s ease-out}
+.chip.warn{background:transparent;color:var(--faint);padding:0}
+.hash{color:var(--faint)}
+@keyframes chipin{from{transform:translateY(-3px) scale(.96)}}
+@keyframes fadein{from{opacity:0}}
+
+/* list */
+.grp{display:flex;align-items:center;gap:8px;margin:26px 0 6px;padding:0 8px;font-weight:500;font-size:13px}
+.c{color:var(--faint);font-weight:400}
+.open{margin-left:auto;color:var(--muted);font-size:12px;font-weight:400}
+.open:hover{color:var(--text)}
+.rows{border-top:1px solid var(--rule)}
+.row{display:grid;grid-template-columns:20px 64px minmax(0,1fr) auto 64px 16px 22px;gap:12px;align-items:center;height:44px;padding:0 8px;border-bottom:1px solid var(--rule);transition:background .12s,opacity .26s ease-out,transform var(--spring-press-dur) var(--spring-press);cursor:default}
+/* Press feedback (Ruling 39): a wide row dips less than a button, to read the same. */
+.row:active:not(:has(.st:active)){transform:scale(.985);transition-duration:.12s,.26s,.06s}
+.row:hover{background:var(--hover)}
+.row.sel{background:var(--hover);box-shadow:inset 2px 0 0 var(--data)}
+/* A quick-added row glides in (its siblings glide aside: useFlip) and keeps the arrival highlight. */
+.row.arrive{animation:arrive 1.4s ease-out,rowin var(--spring-ui-dur) var(--spring-ui),rowfade .12s ease-out}
+@keyframes arrive{from{background:var(--data-soft)}}
+@keyframes rowin{from{transform:translateY(-8px)}}
+/* From 40%, not 0: the new row is on screen from its first frame (quick-add must show it under 100 ms). */
+@keyframes rowfade{from{opacity:.4}}
+/* After the tick, the row fades and drifts right; then it leaves and the rows below glide up. */
+.row.leaving{opacity:0;transform:translateX(8px);transition:background .12s,opacity .26s ease-out,transform var(--spring-ui-dur) var(--spring-ui)}
+.st{width:20px;height:20px;display:grid;place-items:center;border-radius:50%;color:var(--control-strong);transition:transform var(--spring-press-dur) var(--spring-press)}
+.st:hover{transform:scale(1.12);color:var(--text)}
+.st:active{transform:scale(.9)}
+.st:disabled{cursor:default;transform:none}
+/* The tick: the blue circle springs in with a slight overshoot, the check follows. Transform/opacity only. */
+.popIcon{position:relative;display:block;width:16px;height:16px}
+.popIcon svg{position:absolute;inset:0}
+.popCircle{animation:pop var(--spring-pop-dur) var(--spring-pop) both}
+.popCheck{animation:checkin var(--spring-pop-dur) var(--spring-pop) 60ms both,fadein .12s ease-out 60ms both}
+@keyframes pop{from{transform:scale(.55)}}
+@keyframes checkin{from{transform:scale(.3)}}
+.ref{color:var(--faint)}
+.t{font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:left;min-width:0;cursor:pointer}
+.t:focus-visible{outline-offset:-2px}
+.row.done .t{color:var(--faint);text-decoration:line-through;text-decoration-color:var(--control-strong);font-weight:400}
+.meta{display:flex;gap:6px;align-items:center;justify-content:flex-end;min-width:0;overflow:hidden}
+.lab{flex:none;font-size:12px;color:var(--muted);height:22px;padding:0 8px;display:inline-flex;align-items:center;border-radius:4px;background:var(--pill-neutral-bg);white-space:nowrap}
+.proj{flex:none;display:inline-flex;align-items:center;gap:6px;font-size:12.5px;color:var(--ink-2);white-space:nowrap}
+.working{flex:none;display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--positive);white-space:nowrap;padding-right:4px}
+.due{font-size:13px;color:var(--muted);text-align:right;white-space:nowrap}
+.due.today{color:var(--ink-1);font-weight:500}
+.due.late{color:var(--negative);font-weight:500}
+.due.none{color:var(--faint)}
+.pri{color:var(--ink2)}
+.nobody{width:22px;height:22px;border-radius:50%;border:1px dashed var(--control);flex:none}
+.donebar{display:flex;align-items:center;gap:8px;margin-top:26px;padding:0 8px;color:var(--muted);font-size:13px}
+.donebar:hover{color:var(--text)}
+.donebar svg{transition:transform var(--spring-ui-dur) var(--spring-ui)}
+.donebar[aria-expanded="true"] svg{transform:rotate(90deg)}
+.donerows{margin-top:6px}
+.empty{border:1px dashed var(--control);border-radius:var(--radius-card);padding:12px 16px;color:var(--muted);margin-top:20px}
+.notice{display:flex;align-items:center;gap:8px;margin:-12px 0 16px;padding:8px 12px;border-radius:var(--radius-control);background:var(--hover);color:var(--muted);font-size:13px}
+
+/* toast */
+/* Ink on the ground in either theme (tokens: --ink-1 / --on-ink flip in dark). It rises 6 px and fades in over 160 ms,
+   and drops away the same way: transform and opacity only. */
+.toast{position:fixed;left:50%;bottom:24px;transform:translate3d(-50%,6px,0);opacity:0;pointer-events:none;background:var(--ink-1);color:var(--on-ink);border-radius:var(--r-card);padding:0 6px 0 14px;height:40px;display:flex;align-items:center;gap:12px;font-size:13px;box-shadow:var(--shadow);transition:opacity var(--t-menu) var(--ease),transform var(--t-menu) var(--ease);z-index:90;white-space:nowrap}
+.toast.on{opacity:1;transform:translate3d(-50%,0,0);pointer-events:auto}
+.toast .mono{opacity:.7;font-size:12px}
+.toast button{height:28px;padding:0 10px;border-radius:var(--r-ctl);font-weight:500;color:var(--on-ink);background:color-mix(in oklab,var(--on-ink) 12%,transparent);transition:background-color var(--t-fast) var(--ease),transform var(--t-fast) var(--ease)}
+.toast button:active{transform:scale(.97);transition-duration:60ms}
+.toast button:hover{background:color-mix(in oklab,var(--on-ink) 20%,transparent)}
+.toast.error{padding-right:14px}
+.toast .acts{display:flex;gap:4px}
+.toast .msg{overflow:hidden;text-overflow:ellipsis}
+
+@media (max-width:1180px){.row{grid-template-columns:20px 58px minmax(0,1fr) auto 56px 16px 22px}}
+/* Above the phone's floating tab bar. */
+@media (max-width:760px){.toast{bottom:calc(84px + env(safe-area-inset-bottom));max-width:calc(100vw - 24px)}}
+@media (max-width:640px){
+  .new .lbl,.new :global(.kbd){display:none}
+  .new{padding:0 9px}
+  .row{grid-template-columns:24px minmax(0,1fr) auto 22px;height:auto;min-height:52px;padding:8px 4px;row-gap:2px}
+  .row .ref,.row .pri,.row .meta{display:none}
+  .row .t{white-space:normal;line-height:19px}
+  .chips{padding-left:12px}
+  .toast{max-width:calc(100vw - 24px)}
+}

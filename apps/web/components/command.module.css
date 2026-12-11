@@ -1,0 +1,74 @@
+/* ⌘K (redesign, mockups/jade.css "⌘K"): 640 wide at 14vh, a 52 px field, 36 px rows, a hint footer.
+   It rises 4 px and fades in over 160 ms (transform and opacity) and closes at once. The New project dialog shares
+   this file (below). */
+.layer{position:fixed;inset:0;z-index:80;background:var(--scrim);animation:scrimIn var(--t-menu) var(--ease)}
+@keyframes scrimIn{from{opacity:0}}
+.pal{position:absolute;left:50%;top:14vh;width:min(640px,calc(100vw - 24px));transform:translateX(-50%);background:var(--raised);border-radius:var(--r-overlay);box-shadow:var(--shadow),0 0 0 1px var(--line);overflow:hidden;
+  animation:palIn var(--t-menu) var(--ease)}
+@keyframes palIn{from{opacity:0;transform:translateX(-50%) translateY(-6px) scale(.985)}}
+.in{display:flex;align-items:center;gap:10px;height:52px;padding:0 14px 0 16px;border-bottom:1px solid var(--line-soft)}
+.in > svg{color:var(--ink-3)}
+.in input{flex:1;min-width:0;border:0;outline:0;background:transparent;font-size:15px;letter-spacing:-.005em}
+.in input::placeholder{color:var(--ink-3)}
+.in :global(.kbd){margin-left:0}
+.list{max-height:min(420px,56vh);overflow:auto;padding:6px;overscroll-behavior:contain;scroll-padding:6px}
+.list :global([cmdk-group-heading]){padding:10px 10px 4px;font-size:12px;font-weight:500;color:var(--ink-3)}
+.o{display:flex;align-items:center;gap:10px;height:36px;padding:0 10px;border-radius:var(--r-ctl);font-size:13.5px;color:var(--ink-1);cursor:pointer;width:100%;text-align:left;min-width:0}
+.o > svg{color:var(--ink-3)}
+/* Selection moves at once (no motion on frequent keyboard actions). */
+.o[data-selected="true"]{background:var(--select)}
+.label{display:flex;align-items:center;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ref{color:var(--ink-3);margin-right:8px;flex:none}
+.title{overflow:hidden;text-overflow:ellipsis}
+.dot{margin:0 4px}
+.hint{margin-left:auto;display:flex;gap:4px;flex:none}
+.hint :global(.kbd){margin-left:0}
+.none{font-size:13px;color:var(--ink-3);padding:12px 10px}
+.foot{display:flex;align-items:center;gap:14px;height:36px;padding:0 14px;border-top:1px solid var(--line-soft);color:var(--ink-3);font-size:12px}
+.foot > span{display:inline-flex;align-items:center;gap:5px}
+.foot :global(.kbd){margin-left:0}
+.foot .askhint{margin-left:auto}
+
+/* New project: a dialog over the scrim (motion/react, Presence.tsx). */
+.scrim{position:fixed;inset:0;background:var(--scrim);display:flex;align-items:flex-start;justify-content:center;padding-top:14vh;z-index:80}
+.dialog{width:440px;max-width:calc(100vw - 32px);background:var(--raised);border-radius:12px;box-shadow:var(--float);overflow:hidden;transform-origin:50% 30%}
+.head{display:flex;align-items:center;height:52px;padding:0 8px 0 20px;border-bottom:1px solid var(--rule)}
+.head h2{font-size:15px;font-weight:600;letter-spacing:-.01em}
+.head button{margin-left:auto;width:36px;height:36px;color:var(--muted)}
+.head button:hover{color:var(--text)}
+.body{padding:18px 20px 4px;display:flex;flex-direction:column;gap:16px}
+.field{display:flex;flex-direction:column;gap:6px}
+.lbl{font-size:12px;color:var(--muted);font-weight:500}
+.field input{height:36px;border:1px solid var(--control);border-radius:var(--radius-control);padding:0 10px;background:var(--raised);outline:0;transition:border-color .12s}
+.field input:focus{border-color:var(--control-strong)}
+.field input:focus-visible{outline:0}
+.field input::placeholder{color:var(--faint)}
+.field input[aria-invalid="true"]{border-color:var(--negative)}
+.keyrow{display:flex;align-items:center;gap:12px}
+.keyrow input{width:96px;font-family:var(--mono);font-size:13px;letter-spacing:.02em;text-transform:uppercase}
+.note{font-size:12.5px;color:var(--faint)}
+.note .mono{font-size:12px;color:var(--muted)}
+.err{font-size:12.5px;color:var(--negative)}
+.swatches{display:flex;gap:8px;border:0}
+.sw{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;position:relative}
+.sw i{width:16px;height:16px;border-radius:50%;display:block}
+.sw[aria-checked="true"]{box-shadow:0 0 0 1.5px var(--text)}
+.sw:hover:not([aria-checked="true"]){box-shadow:0 0 0 1px var(--control)}
+.private{display:flex;align-items:flex-start;gap:12px;padding:10px 12px;border:1px solid var(--border);border-radius:var(--radius-card);cursor:pointer}
+.private b{display:block;font-weight:500;font-size:13px}
+.private small{display:block;color:var(--faint);font-size:12.5px;line-height:18px;margin-top:1px}
+.switch{margin-left:auto;flex:none;width:32px;height:20px;border-radius:99px;background:var(--control);position:relative;transition:background .15s;margin-top:2px}
+.switch::after{content:"";position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;background:var(--raised);transition:transform var(--spring-ui-dur) var(--spring-ui);box-shadow:0 1px 2px rgba(0,0,0,.2)}
+.switch[data-on="true"]{background:var(--primary)}
+.switch[data-on="true"]::after{transform:translateX(12px);background:var(--primary-ink)}
+.foot2{display:flex;justify-content:flex-end;gap:8px;padding:16px 20px 18px}
+
+@media (max-width:760px){
+  .pal{top:10px}
+  .list{max-height:min(420px,calc(100dvh - 140px))}
+  .foot{display:none}
+}
+@media (max-width:640px){
+  .scrim{padding:8px;align-items:flex-start}
+  .dialog{width:100%;max-width:none}
+}

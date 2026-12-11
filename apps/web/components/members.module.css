@@ -1,0 +1,25 @@
+/* Settings → Members and Account (Task 26). Builds on pages.module.css. */
+.table{width:100%;border-collapse:collapse;margin-top:16px;font-size:13px}
+.table th{text-align:left;font-weight:400;font-size:12px;color:var(--faint);padding:0 12px 8px 0;border-bottom:1px solid var(--border);white-space:nowrap}
+.table td{padding:10px 12px 10px 0;border-bottom:1px solid var(--rule);vertical-align:middle;color:var(--ink2)}
+.table th:last-child,.table td:last-child{padding-right:0;text-align:right}
+.who{display:flex;align-items:center;gap:10px;min-width:0}
+.who b{font-weight:500;color:var(--text);font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.who .you{color:var(--faint);font-weight:400;font-size:12px;margin-left:6px}
+.meta{display:none;color:var(--faint);font-size:12.5px;margin-top:2px;word-break:break-all}
+.acts{display:inline-flex;align-items:center;justify-content:flex-end;gap:10px;flex-wrap:wrap}
+.role{height:28px;padding:0 8px;border:1px solid var(--control);border-radius:var(--radius-control);background:var(--raised);color:var(--ink2);font-size:13px}
+.role:hover{border-color:var(--control-strong)}
+.seats{font-size:12.5px;color:var(--faint);margin-top:10px}
+.invite{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px;align-items:center}
+.state{font-size:12px;color:var(--faint)}
+.state.expired{color:var(--negative)}
+.methods{display:flex;flex-direction:column;gap:6px;font-size:14px;color:var(--ink2);line-height:20px}
+.methods span{color:var(--faint);font-size:13px}
+@media (max-width:640px){
+  .table .hideS{display:none}
+  .meta{display:block}
+  .invite{grid-template-columns:1fr auto}
+  /* the email on its own row; role and Send under it (Task 30: the old .input selector missed the field) */
+  .invite input{grid-column:1/-1}
+}

@@ -1,0 +1,6 @@
+{
+  "extends": "../../tsconfig.base.json",
+  // Plain JavaScript with zero dependencies (it ships as is): checked for real mistakes, not for missing annotations.
+  "compilerOptions": { "allowJs": true, "checkJs": true, "strict": false, "noImplicitAny": false, "noUncheckedIndexedAccess": false },
+  "include": ["bin", "src", "test"]
+}

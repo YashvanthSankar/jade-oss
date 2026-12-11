@@ -1,0 +1,211 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Jade · Mission control for coding agents</title>
+<link rel="icon" href="data:,">
+<script>document.documentElement.dataset.theme='light'</script>
+<link rel="stylesheet" href="jade.css">
+<script src="jade.js"></script>
+<style>
+  body{background:var(--ground);height:auto}
+  .wrap{max-width:1200px;margin:0 auto;padding:0 40px}
+  .top{position:sticky;top:0;z-index:20;background:color-mix(in oklab,var(--ground) 88%,transparent);backdrop-filter:saturate(1.2) blur(10px);-webkit-backdrop-filter:saturate(1.2) blur(10px);border-bottom:1px solid transparent;transition:border-color var(--t-menu) var(--ease)}
+  .top.scrolled{border-bottom-color:var(--line)}
+  .top .wrap{display:flex;align-items:center;gap:28px;height:64px}
+  .brand{display:flex;align-items:center;gap:8px;font-size:17px;font-weight:600;letter-spacing:-.02em}
+  .links{display:flex;gap:4px}
+  .links a{height:32px;display:inline-flex;align-items:center;padding:0 10px;border-radius:var(--r-ctl);font-size:14px;color:var(--ink-2);transition:color var(--t-fast) var(--ease),background-color var(--t-fast) var(--ease)}
+  .links a:hover{color:var(--ink-1);background:var(--hover)}
+  .top .sp{flex:1}
+  .btn.lg{height:40px;padding:0 16px;font-size:14px;border-radius:8px}
+
+  .hero{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:40px;align-items:center;padding:72px 0 56px}
+  .hero h1{margin:16px 0 0;font-size:64px;line-height:1.04;font-weight:600;letter-spacing:-.035em}
+  .hero .lede{margin:22px 0 0;font-size:18px;line-height:1.55;letter-spacing:-.005em;color:var(--ink-2);max-width:34em}
+  .ctas{display:flex;align-items:center;gap:12px;margin-top:32px;flex-wrap:wrap}
+  .cmd{display:inline-flex;align-items:center;gap:10px;height:40px;padding:0 6px 0 14px;border-radius:8px;background:var(--raised);box-shadow:inset 0 0 0 1px var(--line);font-family:"Geist Mono",monospace;font-size:13px}
+  .cmd .pr{color:var(--ink-3)}
+  .fine{margin-top:16px;font-size:13px;color:var(--ink-3)}
+  .hero-art{display:flex;justify-content:center}
+  .hero-art img{width:100%;max-width:540px;aspect-ratio:4/3;object-fit:cover}
+
+  .frame{position:relative;border-radius:14px;background:var(--ground);box-shadow:0 0 0 1px var(--line),0 1px 2px rgb(22 19 15/.05),0 24px 60px -24px rgb(22 19 15/.18);overflow:hidden}
+  .frame .bar{display:flex;align-items:center;gap:6px;height:36px;padding:0 14px;border-bottom:1px solid var(--line-soft);background:var(--surface)}
+  .frame .bar i{width:10px;height:10px;border-radius:50%;background:var(--line)}
+  .frame .bar span{margin:0 auto;font-family:"Geist Mono",monospace;font-size:11.5px;color:var(--ink-3);transform:translateX(-20px)}
+  .frame .vp{position:relative;width:100%;aspect-ratio:1280/760;overflow:hidden}
+  .frame iframe{position:absolute;top:0;left:0;width:1280px;height:760px;border:0;transform-origin:0 0;pointer-events:none}
+  .cap{display:flex;justify-content:space-between;gap:24px;margin-top:16px;font-size:13px;color:var(--ink-3)}
+
+  section.feat{padding:120px 0 40px}
+  .feat-grid{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:64px;align-items:center}
+  .feat h2{margin:14px 0 0;font-size:44px;line-height:1.08;font-weight:600;letter-spacing:-.028em}
+  .feat .lede{margin:18px 0 0;font-size:18px;line-height:1.55;color:var(--ink-2);max-width:32em}
+  .feat-art img{width:100%;max-width:480px;aspect-ratio:4/3;object-fit:cover}
+  .points{list-style:none;margin:48px 0 0;padding:0;display:grid;grid-template-columns:repeat(3,1fr);gap:32px}
+  .points li{padding-top:16px;border-top:1px solid var(--line)}
+  .points b{display:block;margin-top:10px;font-size:15px;font-weight:550;letter-spacing:-.005em}
+  .points p{margin:6px 0 0;font-size:14.5px;line-height:1.55;color:var(--ink-2)}
+  .snip{margin-top:28px;padding:14px 18px;border-radius:12px;background:var(--surface);box-shadow:0 0 0 1px var(--line);max-width:520px}
+  .snip .ev{display:grid;grid-template-columns:44px 16px 1fr;gap:12px;align-items:center;min-height:30px;font-size:13.5px;color:var(--ink-2)}
+  .snip .ev .tt{font-family:"Geist Mono",monospace;font-size:12px;color:var(--ink-3);text-align:right}
+  .snip .ev svg.ic{width:14px;height:14px;color:var(--jade)}
+  .snip .ev b{font-weight:550;color:var(--ink-1)}
+  .snip .ev .dt{width:7px;height:7px;border-radius:50%;background:var(--ink-4);margin-left:4px}
+
+  section.pricing{padding:120px 0 120px}
+  .pricing h2{margin:14px 0 0;font-size:44px;line-height:1.08;font-weight:600;letter-spacing:-.028em}
+  .ptable{margin-top:40px;display:grid;grid-template-columns:repeat(3,1fr);border-radius:14px;background:var(--surface);box-shadow:0 0 0 1px var(--line)}
+  .tier{padding:28px 28px 26px;border-left:1px solid var(--line-soft);display:flex;flex-direction:column}
+  .tier:first-child{border-left:0}
+  .tier h3{margin:0;font-size:15px;font-weight:550;display:flex;align-items:center;gap:8px}
+  .tier .price{margin:16px 0 0;font-size:40px;line-height:1;font-weight:600;letter-spacing:-.03em}
+  .tier .price small{font-size:14px;font-weight:450;letter-spacing:0;color:var(--ink-3);margin-left:4px}
+  .tier .for{margin:10px 0 0;font-size:14px;color:var(--ink-2)}
+  .tier ul{list-style:none;margin:20px 0 24px;padding:0;display:flex;flex-direction:column;gap:9px;font-size:14px;color:var(--ink-2)}
+  .tier li{display:flex;gap:10px;align-items:flex-start}
+  .tier li svg.ic{margin-top:2px;color:var(--ink-3);width:15px;height:15px}
+  .tier .btn{margin-top:auto;justify-content:center;height:38px}
+  .tier.pro li svg.ic{color:var(--jade)}
+  .founder{margin-top:16px;font-size:13.5px;color:var(--ink-3)}
+  .founder b{color:var(--ink-1);font-weight:550}
+
+  .dark{background:#16130f;color:#efebe4}
+  .dark .wrap{padding-top:96px;padding-bottom:40px}
+  .dark h2{margin:0;font-size:44px;line-height:1.08;font-weight:600;letter-spacing:-.028em;max-width:16ch}
+  .dark .lede{margin:16px 0 0;font-size:18px;line-height:1.55;color:#aaa49a;max-width:30em}
+  .dark{background:#16130f}
+  .dk-grid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:40px;align-items:center}
+  .dk-art img{width:100%;max-width:420px;aspect-ratio:4/3;object-fit:cover;margin-left:auto}
+  .foot{display:flex;flex-wrap:wrap;gap:32px;align-items:flex-start;margin-top:96px;padding-top:24px;border-top:1px solid #2d2b27;font-size:13.5px;color:#7d776e}
+  .foot .col{display:flex;flex-direction:column;gap:8px}
+  .foot .col a:hover{color:#efebe4}
+  .foot .sp{flex:1}
+  .eyebrow .j{color:var(--jade)}
+
+  @media (max-width:900px){
+    .wrap{padding:0 20px}
+    .links,.top .hide-s{display:none}
+    .hero{grid-template-columns:1fr;padding:40px 0 32px;gap:8px}
+    .hero h1{font-size:44px;letter-spacing:-.03em}
+    .hero .lede{font-size:16.5px}
+    .hero-art{order:-1}
+    .hero-art img{max-width:300px}
+    .feat-grid{grid-template-columns:1fr;gap:24px}
+    .feat h2,.pricing h2,.dark h2{font-size:32px}
+    .points{grid-template-columns:1fr;gap:20px}
+    section.feat{padding:72px 0 24px}
+    section.pricing{padding:72px 0}
+    .ptable{grid-template-columns:1fr}
+    .tier{border-left:0;border-top:1px solid var(--line-soft)}
+    .tier:first-child{border-top:0}
+    .cap{flex-direction:column;gap:4px}
+    .cmd{max-width:100%}
+    .dk-grid{grid-template-columns:1fr}
+    .dk-art img{max-width:260px;margin:0}
+  }
+</style>
+</head>
+<body>
+<header class="top" id="top">
+  <div class="wrap">
+    <a class="brand" href="site.html"><span data-mark="22"></span>jade</a>
+    <nav class="links"><a href="#product">Product</a><a href="#" data-toast="Docs (not mocked)">Docs</a><a href="#pricing">Pricing</a><a href="#" data-toast="Changelog (not mocked)">Changelog</a></nav>
+    <span class="sp"></span>
+    <a class="btn btn-ghost hide-s" href="now.html">Sign in</a>
+    <a class="btn btn-primary" href="settings.html#agents">Start free</a>
+  </div>
+</header>
+
+<main>
+  <div class="wrap">
+    <section class="hero">
+      <div>
+        <span class="eyebrow">Mission control for coding agents</span>
+        <h1>Your agents never<br>start from zero.</h1>
+        <p class="lede">Jade keeps the tasks, memory and checkpoints for every repo. Claude Code, Codex and Cursor claim work, report each step, and ask you when they're stuck.</p>
+        <div class="ctas">
+          <a class="btn btn-primary lg" href="settings.html#agents">Start free</a>
+          <span class="cmd"><span class="pr">$</span><span>npx jade connect</span><button class="btn btn-secondary sm" data-copy="npx jade connect"><span data-icon="copy"></span><span>Copy</span></button></span>
+        </div>
+        <p class="fine">Free for one person, three projects. No card.</p>
+      </div>
+      <div class="hero-art"><img class="art" src="art/lease-tight.png" alt="A lease dial: each claim holds a task for a set time, renewed on every call."></div>
+    </section>
+
+    <section id="product">
+      <div class="frame">
+        <div class="bar"><i></i><i></i><i></i><span>jade.example.com/now</span></div>
+        <div class="vp" id="vp"><iframe src="now.html?theme=light" title="Jade's Now screen, live" tabindex="-1" loading="lazy"></iframe></div>
+      </div>
+      <div class="cap"><span>The Now screen, running live in this page. Nothing here is a picture.</span><span>Six agents, three repos, one place to answer them.</span></div>
+    </section>
+
+    <section class="feat">
+      <div class="feat-grid">
+        <div class="feat-art"><img class="art" src="art/memory-tight.png" alt="A stack of index cards with one marked: the project's memory."></div>
+        <div>
+          <span class="eyebrow">01 · Memory and checkpoints</span>
+          <h2>Every run starts where<br>the last one stopped.</h2>
+          <p class="lede">Agents save a checkpoint at each step and read the project's rules before they begin. When a lease runs out, the next agent, or you, picks up from the last checkpoint instead of from scratch.</p>
+          <div class="snip" aria-label="Part of a run timeline">
+            <div class="ev"><span class="tt">13:12</span><span data-icon="memory" style="color:var(--ink-3);display:grid"></span><span><b>Read Orbit memory</b> · 3 rules</span></div>
+            <div class="ev"><span class="tt">13:52</span><span data-icon="bookmark" style="display:grid"></span><span><b>Checkpoint 3 of 7</b> · Passkey table added</span></div>
+            <div class="ev"><span class="tt">14:00</span><span style="display:grid"><span data-st="waiting" data-bare></span></span><span><b>Asked you</b> · keep passwords as a fallback?</span></div>
+          </div>
+        </div>
+      </div>
+      <ol class="points">
+        <li><span class="eyebrow">Rules</span><b>Memory you approve</b><p>Agents suggest rules from what they learn. Nothing joins the memory until you keep it.</p></li>
+        <li><span class="eyebrow">Leases</span><b>Nothing claimed twice</b><p>A claim holds a task for 30 minutes and renews on every call. Go quiet and it frees up.</p></li>
+        <li><span class="eyebrow">Hand-offs</span><b>Switch tools mid-task</b><p>Start in Claude Code, finish in Cursor. The checkpoint travels with the task.</p></li>
+      </ol>
+    </section>
+
+    <section class="pricing" id="pricing">
+      <span class="eyebrow">02 · Pricing</span>
+      <h2>Start free. Pay when it's your team's habit.</h2>
+      <div class="ptable">
+        <div class="tier"><h3>Free</h3><div class="price">₹0</div><p class="for">For trying it on one repo.</p>
+          <ul><li><span data-icon="check"></span>1 person</li><li><span data-icon="check"></span>3 projects, 2 agent keys</li><li><span data-icon="check"></span>Now, Inbox and Agents</li></ul>
+          <a class="btn btn-secondary" href="settings.html#agents">Start free</a></div>
+        <div class="tier pro"><h3>Pro</h3><div class="price">₹999<small>/ month</small></div><p class="for">For one person running many agents.</p>
+          <ul><li><span data-icon="check"></span>Unlimited projects and keys</li><li><span data-icon="check"></span>Memory, checkpoints, hand-offs</li><li><span data-icon="check"></span>Ask Jade with your own AI key</li></ul>
+          <a class="btn btn-primary" href="settings.html#billing">Get Pro</a></div>
+        <div class="tier"><h3>Team</h3><div class="price">₹799<small>/ seat / month</small></div><p class="for">For a team sharing projects and agents.</p>
+          <ul><li><span data-icon="check"></span>Everything in Pro</li><li><span data-icon="check"></span>Shared memory and roles</li><li><span data-icon="check"></span>Webhooks and audit log</li></ul>
+          <a class="btn btn-secondary" href="settings.html#billing">Choose Team</a></div>
+      </div>
+      <p class="founder"><b>Founder price:</b> Pro at ₹499 a month for the first 10 people, for as long as you stay.</p>
+    </section>
+  </div>
+
+  <section class="dark" data-theme="dark">
+    <div class="wrap">
+      <div class="dk-grid"><div>
+      <h2>Connect your first agent in about a minute.</h2>
+      <p class="lede">One command in your repo. Jade makes a key for that project only, and the agent shows up in Now on its first call.</p>
+      <div class="ctas"><a class="btn btn-primary lg" href="settings.html#agents">Start free</a><span class="cmd"><span class="pr" style="color:#7d776e">$</span><span>npx jade connect</span><button class="btn btn-secondary sm" data-copy="npx jade connect"><span data-icon="copy"></span><span>Copy</span></button></span></div>
+      </div><div class="dk-art"><img class="art" src="art/handoff-tight.png" alt="A relay baton passed between two blocks: a hand-off with the checkpoint attached."></div></div>
+      <div class="foot">
+        <div class="col"><span class="brand" style="color:#efebe4"><svg class="mark" width="20" height="20" viewBox="0 0 20 20"><path d="M17.1 10a7.1 7.1 0 1 1-7.1-7.1" fill="none" stroke="#efebe4" stroke-width="2.4" stroke-linecap="round"/><path d="M13.4 3.75a7.1 7.1 0 0 1 2.85 2.85" fill="none" stroke="#3fbf8f" stroke-width="2.4" stroke-linecap="round"/><circle cx="10" cy="10" r="2.1" fill="#efebe4"/></svg>jade</span><span>Tell it once. It keeps every project on track.</span></div>
+        <span class="sp"></span>
+        <div class="col"><a href="#product">Product</a><a href="#pricing">Pricing</a><a href="#" data-toast="Docs">Docs</a></div>
+        <div class="col"><a href="#" data-toast="Terms">Terms</a><a href="#" data-toast="Privacy">Privacy</a><a href="#" data-toast="Contact">Contact</a></div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  const vp = document.getElementById('vp'), fr = vp.querySelector('iframe');
+  const fit = () => { fr.style.transform = `scale(${vp.clientWidth / 1280})`; };
+  fit(); addEventListener('resize', fit);
+  const top = document.getElementById('top');
+  addEventListener('scroll', () => top.classList.toggle('scrolled', scrollY > 8), { passive: true });
+});
+</script>
+</body>
+</html>

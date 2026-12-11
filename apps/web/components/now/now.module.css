@@ -1,0 +1,96 @@
+/* Now (redesign Task 4, mockups/now.html). Transform and opacity are the only things that move. */
+.page{max-width:1180px}
+.hdr{display:flex;align-items:center;gap:10px;min-height:44px;margin-bottom:6px}
+.h1{font:400 var(--title-size)/var(--title-lh) var(--font-display);letter-spacing:var(--title-track);color:var(--ink-1)}
+.sub{font-size:13px;color:var(--ink-3);margin-left:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.sp{flex:1}
+.newBtn{flex:none}
+.chip{display:inline-flex;align-items:center;gap:6px;height:26px;padding:0 7px 0 9px;border-radius:var(--r-ctl);font-size:12.5px;font-weight:500;color:var(--ink-2);background:var(--raised);box-shadow:inset 0 0 0 1px var(--line);
+  transition:box-shadow var(--t-fast) var(--ease),color var(--t-fast) var(--ease),transform var(--t-fast) var(--ease)}
+.chip:hover,.chip[aria-expanded="true"]{color:var(--ink-1);box-shadow:inset 0 0 0 1px var(--control-strong)}
+.chip:active{transform:scale(.97);transition-duration:60ms}
+.chip svg{color:var(--ink-3)}
+.chipOn{color:var(--ink-1)}
+
+/* sections: 28 px apart, a 28 px header, 6 px under it */
+.sec{margin-top:28px}
+.sec:first-of-type{margin-top:14px}
+.secH{display:flex;align-items:center;gap:8px;height:28px;margin-bottom:6px}
+.secH h2{font-size:13px;line-height:20px;font-weight:550;letter-spacing:-.005em;color:var(--ink-1)}
+.count{font-size:12.5px;color:var(--ink-3);font-variant-numeric:tabular-nums}
+.meta{font-size:12.5px;color:var(--ink-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.i3{color:var(--ink-3)}
+.amber{color:var(--amber)}
+.late{font-size:12.5px;color:var(--red);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.none{font-size:13px;color:var(--ink-3);padding:10px 0}
+
+/* ---------- Needs you: one bordered group ---------- */
+.needs{display:flex;flex-direction:column;background:var(--raised);border-radius:var(--r-card);box-shadow:0 0 0 1px var(--line)}
+.need{position:relative;padding:14px 16px;border-top:1px solid var(--line-soft);transition:background-color var(--t-fast) var(--ease)}
+.need:first-child{border-top:0;border-radius:var(--r-card) var(--r-card) 0 0}
+.need:last-child{border-radius:0 0 var(--r-card) var(--r-card)}
+.need:only-child{border-radius:var(--r-card)}
+.need[data-now-sel]{transition:none;background:color-mix(in oklab,var(--select) 70%,transparent)}
+.need[data-now-sel]::before{content:"";position:absolute;left:0;top:14px;bottom:14px;width:2px;border-radius:2px;background:var(--jade)}
+.needH{display:flex;align-items:center;gap:8px;min-height:20px;font-size:13px;color:var(--ink-2);min-width:0}
+.needH > *{flex:none;white-space:nowrap}
+.needH b{font-weight:550;color:var(--ink-1)}
+.needH :global(.mono){font-size:12.5px;color:var(--ink-3)}
+.by{color:var(--ink-3)}
+.ref{display:inline-flex;align-items:baseline;gap:8px;min-width:0;flex:0 1 auto !important;overflow:hidden;text-align:left;border-radius:4px}
+.ref:hover .t{text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:3px}
+.t{color:var(--ink-1);overflow:hidden;text-overflow:ellipsis;min-width:0}
+.where{font-size:12px !important}
+.time{font-size:12.5px;color:var(--ink-3);font-variant-numeric:tabular-nums}
+.needBody{margin-left:22px}
+.q{margin:6px 0 12px;font-size:14px;line-height:21px;color:var(--ink-1);max-width:72ch;overflow-wrap:anywhere}
+.p{margin:6px 0 12px;font-size:13.5px;line-height:20px;color:var(--ink-2);max-width:72ch}
+.p b{font-weight:500;color:var(--ink-1)}
+.answer{display:flex;align-items:center;gap:8px}
+.field{flex:1;max-width:460px;height:var(--field-h);padding:0 10px;border-radius:var(--r-ctl);background:var(--raised);border:0;outline:0;box-shadow:inset 0 0 0 1px var(--line);font-size:13.5px;
+  transition:box-shadow var(--t-fast) var(--ease)}
+.field:hover{box-shadow:inset 0 0 0 1px var(--control-strong)}
+.field:focus{box-shadow:inset 0 0 0 1px var(--jade),0 0 0 3px var(--jade-tint)}
+.field::placeholder{color:var(--ink-3)}
+.rule{margin:8px 0 12px;padding:10px 12px;border-radius:8px;background:var(--surface);box-shadow:inset 0 0 0 1px var(--line-soft);font-size:13.5px;line-height:20px;max-width:72ch;overflow-wrap:anywhere}
+.code{font:12.5px var(--mono);padding:1px 5px;border-radius:4px;background:var(--select)}
+.needF{display:flex;align-items:center;gap:8px}
+.sentItem{animation:settle var(--t-menu) var(--ease)}
+@keyframes settle{from{opacity:.4}}
+.sentText{margin:6px 0 8px;font-size:14px;line-height:21px;color:var(--ink-1)}
+.sent{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--ink-2)}
+.sent svg{color:var(--jade)}
+
+/* ---------- Live agents (rows: components/runs/runRows.module.css) ---------- */
+.doneToggle{display:flex;align-items:center;gap:8px;height:36px;margin-top:2px;font-size:13px;color:var(--ink-3);border-radius:var(--r-ctl);transition:color var(--t-fast) var(--ease)}
+.doneToggle:hover{color:var(--ink-1)}
+.doneToggle svg{transition:transform var(--t-fast) var(--ease)}
+.doneToggle[aria-expanded="true"] svg{transform:rotate(90deg)}
+.doneRows{animation:rowsIn var(--t-menu) var(--ease)}
+@keyframes rowsIn{from{opacity:0;transform:translateY(-3px)}}
+
+.sk{display:block;height:10px;border-radius:4px;background:var(--select);animation:skel 1.6s ease-in-out infinite}
+.skDot{display:block;width:14px;height:14px;border-radius:50%;background:var(--select);animation:skel 1.6s ease-in-out infinite}
+@keyframes skel{50%{opacity:.45}}
+
+/* ---------- Today ---------- */
+.today{border-top:1px solid var(--line-soft)}
+
+@media (max-width:760px){
+  .hdr{flex-wrap:wrap;margin-bottom:0}
+  .sub{display:none}
+  .chip{display:none}
+  .newBtn :global(.kbd){display:none}
+  .hideM{display:none !important}
+  .needH .where{display:none}
+  .by{display:none}
+  .needBody{margin-left:0}
+  .answer{flex-wrap:wrap}
+  .field{flex-basis:100%;max-width:none;height:40px;font-size:16px}
+  .answer :global(.btn){margin-left:auto}
+  .needF{flex-wrap:wrap}
+  .needF .meta{flex-basis:100%;white-space:normal}
+}
+@media (prefers-reduced-motion:reduce){
+  .sentItem,.doneRows,.sk,.skDot{animation:none}
+}

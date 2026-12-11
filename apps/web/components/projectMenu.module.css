@@ -1,0 +1,21 @@
+/* A project's ⋯ menu and the Archive confirm (mockups/jade.css "menus + dialogs"). Transform and opacity only. */
+.wrap{position:relative;display:inline-flex}
+.more{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:var(--r-ctl);color:var(--ink-2);transition:background-color var(--t-fast) var(--ease),color var(--t-fast) var(--ease),transform var(--t-fast) var(--ease)}
+.more:hover,.more[aria-expanded="true"]{background:var(--hover);color:var(--ink-1)}
+.more:active{transform:scale(.94);transition-duration:60ms}
+.menu{position:absolute;top:calc(100% + 6px);right:0;z-index:40;min-width:232px;padding:4px;border-radius:var(--r-card);background:var(--raised);box-shadow:var(--shadow),0 0 0 1px var(--line);animation:menuIn var(--t-menu) var(--ease)}
+@keyframes menuIn{from{opacity:0;transform:translateY(-3px)}}
+.item{display:flex;align-items:center;gap:10px;width:100%;height:32px;padding:0 10px;border-radius:var(--r-ctl);font-size:13px;color:var(--ink-1);text-align:left}
+.item svg{color:var(--ink-3)}
+.item:hover,.item:focus-visible{background:var(--select)}
+.danger,.danger svg{color:var(--red)}
+
+.scrim{position:fixed;inset:0;z-index:85;display:grid;place-items:center;padding:12px;background:var(--scrim);animation:fadeIn var(--t-menu) var(--ease)}
+@keyframes fadeIn{from{opacity:0}}
+.dlg{width:min(460px,100%);border-radius:var(--r-overlay);background:var(--raised);box-shadow:var(--shadow),0 0 0 1px var(--line);animation:menuIn var(--t-menu) var(--ease)}
+.dlg h3{padding:18px 20px 4px;font-size:15px;font-weight:600;letter-spacing:-.005em}
+.dlg p{padding:4px 20px 16px;font-size:13.5px;line-height:21px;color:var(--ink-2)}
+.foot{display:flex;justify-content:flex-end;gap:8px;padding:12px 16px;border-top:1px solid var(--line-soft)}
+.dangerBtn{background:var(--red);color:#fff;box-shadow:none}
+.dangerBtn:hover{background:color-mix(in oklab,var(--red) 88%,var(--ink-1));box-shadow:none}
+:global(:root[data-theme="dark"]) .dangerBtn{color:#16130f}

@@ -1,0 +1,113 @@
+/* The task drawer: a sheet on the right (desktop) or the whole screen (phone), in the prototype's language. */
+.drawer{position:fixed;top:8px;right:8px;bottom:8px;width:460px;max-width:calc(100vw - 16px);background:var(--raised);border:1px solid var(--border);border-radius:10px;box-shadow:var(--float);z-index:62;display:flex;flex-direction:column;outline:0}
+/* It slides in and out on a spring (motion/react, TaskDrawer.tsx). Above the Ask sheet; with the sheet open on a wide
+   screen it sits beside it (8 + 420 + 8 px from the right), so both stay readable. */
+.besideAsk{right:436px;max-width:calc(100vw - 452px)}
+
+.head{height:52px;display:flex;align-items:center;gap:4px;padding:0 6px 0 10px;border-bottom:1px solid var(--rule);flex:none;min-width:0;touch-action:none} /* the swipe-to-dismiss handle */
+.proj{display:flex;align-items:center;gap:8px;height:30px;padding:0 8px;border-radius:var(--radius-control);color:var(--ink2);font-size:13px;font-weight:500;position:relative;min-width:0}
+.proj:hover{background:var(--hover)}
+.proj select{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%}
+.proj .pname{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sep{color:var(--control-strong)}
+.ref{color:var(--faint);padding:0 4px}
+.hbtn{width:32px;height:32px;display:grid;place-items:center;border-radius:var(--radius-control);color:var(--muted);transition:transform var(--spring-press-dur) var(--spring-press)}
+.hbtn:active{transform:scale(.94);transition-duration:.06s}
+.hbtn:hover{background:var(--select);color:var(--text)}
+.sp{margin-left:auto}
+
+.body{flex:1;overflow:auto;padding:18px 20px 32px;overscroll-behavior:contain}
+.titleRow{display:flex;align-items:flex-start;gap:6px}
+.tick{margin-top:7px}
+.title{flex:1;width:100%;resize:none;border:0;outline:0;background:transparent;font:600 18px/26px var(--font);letter-spacing:-.01em;color:var(--text);padding:4px 6px;border-radius:var(--radius-control);overflow:hidden;field-sizing:content;min-height:34px}
+.title:hover,.title:focus{background:var(--hover)}
+
+.props{display:grid;grid-template-columns:96px minmax(0,1fr);column-gap:8px;row-gap:2px;margin-top:14px;padding-left:6px;align-items:start}
+.k{font-size:13px;color:var(--muted);min-height:32px;display:flex;align-items:center}
+.val{min-height:32px;display:flex;align-items:center;gap:4px;flex-wrap:wrap;min-width:0}
+
+/* one look for every inline control: quiet until hovered */
+.field{position:relative;display:inline-flex;align-items:center;gap:8px;height:30px;padding:0 8px;border-radius:var(--radius-control);color:var(--ink2);font-size:13px;max-width:100%}
+.field:hover,.field:focus-within{background:var(--hover)}
+.field select{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;font-size:16px}
+.field .muted{color:var(--faint)}
+.field .txt{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.input{height:30px;border:0;outline:0;background:transparent;border-radius:var(--radius-control);padding:0 8px;font-size:13px;color:var(--ink2);min-width:0}
+.input:hover,.input:focus{background:var(--hover)}
+.input::placeholder{color:var(--faint)}
+.date{width:150px;font-variant-numeric:tabular-nums}
+.date::-webkit-calendar-picker-indicator{opacity:.55;cursor:pointer}
+:global(:root[data-theme="dark"]) .date::-webkit-calendar-picker-indicator{filter:invert(1)}
+.date.empty{color:var(--faint)}
+.clear{width:24px;height:24px;display:grid;place-items:center;border-radius:4px;color:var(--faint)}
+.clear:hover{background:var(--select);color:var(--text)}
+
+.seg{display:inline-flex;background:var(--select);border-radius:var(--radius-control);padding:2px;height:30px;margin-left:8px}
+.seg button{padding:0 10px;border-radius:4px;color:var(--muted);font-size:12.5px;font-weight:500}
+.seg button[aria-pressed="true"]{background:var(--raised);color:var(--text);box-shadow:0 0 0 1px var(--border)}
+
+.labels{display:flex;flex-wrap:wrap;gap:4px;align-items:center;padding-left:8px}
+.lab{display:inline-flex;align-items:center;gap:2px;height:24px;padding:0 4px 0 8px;border-radius:4px;background:var(--pill-neutral-bg);color:var(--pill-neutral-ink);font-size:12px;font-weight:500}
+.lab button{width:18px;height:18px;display:grid;place-items:center;border-radius:3px;color:var(--faint)}
+.lab button:hover{color:var(--text);background:var(--select)}
+.labIn{width:110px;padding:0 6px}
+
+.sec{margin-top:22px}
+.sh{font-size:12px;color:var(--faint);margin-bottom:6px;padding-left:6px}
+.area{width:100%;resize:none;border:0;outline:0;background:transparent;font:400 14px/21px var(--font);color:var(--ink2);padding:6px;border-radius:var(--radius-control);field-sizing:content;min-height:64px}
+.area:hover,.area:focus{background:var(--hover)}
+.area::placeholder{color:var(--faint)}
+
+.links{display:flex;flex-direction:column;gap:2px}
+.link{display:flex;align-items:center;gap:8px;height:32px;padding:0 4px 0 8px;border-radius:var(--radius-control);color:var(--ink2);font-size:13px;min-width:0}
+.link:hover{background:var(--hover)}
+.link svg{color:var(--faint)}
+.link a{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-decoration:underline;text-decoration-color:var(--control);text-underline-offset:3px}
+.link a:hover{color:var(--text);text-decoration-color:var(--control-strong)}
+.linkIn{width:100%}
+
+.meta{margin-top:24px;padding:14px 6px 0;border-top:1px solid var(--rule);color:var(--faint);font-size:12px}
+.act{display:flex;flex-direction:column;gap:6px;margin-top:10px}
+.line{display:grid;grid-template-columns:1fr auto;gap:12px;font-size:12.5px;line-height:18px;color:var(--muted)}
+.line b{font-weight:500;color:var(--ink2)}
+.line .when{color:var(--faint);font-family:var(--mono);font-size:11.5px}
+.line.undone span:first-child{text-decoration:line-through;text-decoration-color:var(--control-strong)}
+
+.gone{padding:24px 20px;color:var(--muted)}
+
+/* The timeline (Task 24): the last checkpoint, then notes from people and agents, then "Add a note". */
+.tlHead{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px}
+.tlHead .sh{margin-bottom:0}
+.tlCopy{display:inline-flex;align-items:center;gap:6px;height:26px;padding:0 8px;border-radius:5px;border:1px solid var(--control);background:var(--raised);color:var(--ink2);font-size:12px;font-weight:500;white-space:nowrap}
+.tlCopy:hover{border-color:var(--control-strong);color:var(--text)}
+.cp{margin:4px 0 8px;border:1px solid var(--border);border-radius:var(--radius-card);padding:10px 12px 11px}
+.cpHead{font-size:12.5px;color:var(--muted);line-height:18px}
+.cpHead b{font-weight:500;color:var(--ink2)}
+.cpGrid{display:grid;grid-template-columns:54px minmax(0,1fr);gap:4px 8px;margin-top:8px;font-size:13px;line-height:19px}
+.cpGrid dt{color:var(--faint);font-size:12px;line-height:19px}
+.cpGrid dd{color:var(--ink2);overflow-wrap:anywhere;white-space:pre-wrap}
+.cpFiles{font-family:var(--mono);font-size:12px}
+.notes{list-style:none;display:flex;flex-direction:column}
+.note{display:grid;grid-template-columns:18px minmax(0,1fr);gap:10px;padding:8px 6px}
+.note + .note{border-top:1px solid var(--rule)}
+.nav{width:18px;height:18px;font-size:9.5px;margin-top:1px}
+.nbody{min-width:0}
+.nhead{display:flex;align-items:baseline;gap:8px;font-size:12.5px;line-height:18px;color:var(--muted)}
+.nhead b{font-weight:500;color:var(--ink2);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.nhead .when{margin-left:auto;color:var(--faint);font-family:var(--mono);font-size:11.5px;flex:none}
+.ntag{font-size:11.5px;color:var(--faint)}
+.ntext{font-size:13px;line-height:19px;color:var(--ink2);white-space:pre-wrap;overflow-wrap:anywhere;margin-top:1px}
+.nnext{color:var(--muted)}
+.sys .ntext{color:var(--muted)}
+.alert .ntext{color:var(--negative)}
+.tlEmpty{font-size:12.5px;color:var(--faint);padding:2px 6px 6px}
+.noteIn{width:100%;margin-top:4px}
+
+@media (max-width:640px){
+  .drawer{inset:0;width:100%;max-width:none;border:0;border-radius:0}
+  .head{height:52px;padding:0 4px 0 8px}
+  .hbtn{width:44px;height:44px}
+  .body{padding:16px 16px 40px}
+  .props{grid-template-columns:88px minmax(0,1fr)}
+}
+.badLink{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--faint)}

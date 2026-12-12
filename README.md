@@ -4,12 +4,12 @@
 
 **Hand off the work, not the prompt.**
 
-Jade is a work queue for Claude Code and Codex: queue tasks with checklists and your team's rules; agents take the next
-task, tick each step and note where they stopped, so any agent can carry on. Say "take the next task" in either tool:
-the agent takes one nobody else holds, starts with the rules a person approved, and ticks the checklist in Jade as it
-works. When a repo's CLAUDE.md still had an old version of a rule, agents with Jade followed the current one in 4 of 4
-runs, against 0 of 4 without ([the benchmark, including what didn't help](https://jade.yup.fyi/benchmark)). Not the
-Jade/Pug template engine.
+Jade is the workspace your AI agents work from: a task board they take work from, a memory of your team's rules and
+decisions, and a notebook of what each agent did, for Claude Code and Codex. Say "take the next task" in either tool:
+the agent takes one nobody else holds, starts with the rules a person approved, ticks the checklist in Jade as it
+works and writes down what it did and why. When a repo's CLAUDE.md still had an old version of a rule, agents with
+Jade followed the current one in 4 of 4 runs, against 0 of 4 without ([the benchmark, including what didn't
+help](https://jade.yup.fyi/benchmark)). Not the Jade/Pug template engine.
 
 This repository is the Jade server, source-available under FSL-1.1-ALv2. Self-host it free, or use the hosted service.
 

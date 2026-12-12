@@ -2,13 +2,14 @@
 
 [![Jade MCP server on Glama](https://glama.ai/mcp/servers/YashvanthSankar/jade-oss/badges/score.svg)](https://glama.ai/mcp/servers/YashvanthSankar/jade-oss)
 
-**Tell your agents once.**
+**Hand off the work, not the prompt.**
 
-Jade gives every Claude Code, Codex and Cursor session your team's rules (approved by a person), the plan, and where the
-last agent stopped, as a short brief at the start of the session. Change a rule once and every agent in every repo gets
-the new version. In our benchmark, when a repo's CLAUDE.md still had an old version of a rule, agents with Jade kept
-the current rule in 4 of 4 runs; without Jade, 0 of 4. An up-to-date CLAUDE.md alone worked as well as Jade
-([the write-up, including what didn't help](https://jade.yup.fyi/benchmark)).
+Jade is a work queue for Claude Code and Codex: queue tasks with checklists and your team's rules; agents take the next
+task, tick each step and note where they stopped, so any agent can carry on. Say "take the next task" in either tool:
+the agent takes one nobody else holds, starts with the rules a person approved, and ticks the checklist in Jade as it
+works. When a repo's CLAUDE.md still had an old version of a rule, agents with Jade followed the current one in 4 of 4
+runs, against 0 of 4 without ([the benchmark, including what didn't help](https://jade.yup.fyi/benchmark)). Not the
+Jade/Pug template engine.
 
 This repository is the Jade server, source-available under FSL-1.1-ALv2. Self-host it free, or use the hosted service.
 
@@ -37,7 +38,7 @@ Static mockups of the app screens are in [`docs/design/redesign-2026-12/mockups`
 | **Claims with leases** | An agent claims a task before it works on it. The claim expires unless the agent keeps reporting, so two agents never grab the same task and a crashed session never holds one forever. |
 | **Project memory** | Each project keeps short entries: rules, decisions, gotchas, where things are, facts and open questions. Agents get them with every task and add what they learn. Rules written by agents wait for a person to approve them. |
 | **Checkpoints and handoff** | Agents save where they are on a task. When a session runs out, any agent in any tool picks up from the last checkpoint. |
-| **Mission control** | One screen for every live agent across every repo: what it is doing, what it needs from you, and controls to answer, pause, resume or hand off. |
+| **Live view** | One screen for the agents that report to Jade, across every repo: what it is doing, what it needs from you, and controls to answer, pause, resume or hand off. |
 | **Receipts and undo** | Every change by a person, an agent or the AI assistant is recorded with who made it. Agent and AI changes can be undone. |
 | **Plain-words tasks** | Quick-add (`orb: ship the checklist friday high #launch`), lists, a board, ⌘K, and "Ask Jade" on your own AI key (Anthropic, OpenAI, Google or an OpenAI-compatible endpoint). |
 | **For agents** | A REST API ([OpenAPI](apps/web/content/openapi.json)), an MCP server at `/mcp`, scoped agent keys, signed webhooks and `llms.txt`. |

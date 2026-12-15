@@ -1,5 +1,7 @@
 # Jade
 
+[![Indexed on TensorBlock MCP Index](https://mcp-index.tensorblock.co/v1/servers/jade-yup-fyi-docs-agents-09b3f7cb/badge.svg)](https://www.tensorblock.co/mcp/servers/jade-yup-fyi-docs-agents-09b3f7cb)
+
 [![Jade MCP server on Glama](https://glama.ai/mcp/servers/YashvanthSankar/jade-oss/badges/score.svg)](https://glama.ai/mcp/servers/YashvanthSankar/jade-oss)
 
 **Hand off the work, not the prompt.**
